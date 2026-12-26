@@ -161,17 +161,54 @@
 
         <!-- ============ TAB 1: تعديل تفاصيل الأوردر (ITEM & TOTAL ONLY) ============ -->
         <div id="tab-panel-items" class="p-5 sm:p-7 space-y-5">
-          <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-bloom-50">
+          <div class="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-bloom-50">
             <div>
               <h3 class="text-base font-black text-plum-900">تعديل تفاصيل الأوردر (ITEM و TOTAL فقط)</h3>
-              <p class="text-xs text-plum-500 mt-0.5">يمكنك إضافة منتجات، حذف منتجات، تعديل الكميات أو التفاصيل، وتعديل الإجمالي</p>
+              <p class="text-xs text-plum-500 mt-0.5">أضف منتجات من الموقع الرئيسي أو أضف منتجاً يدوياً بسعره ليُجمع تلقائياً مع الإجمالي</p>
             </div>
-            <button id="add-item-row-btn" type="button" class="px-4 py-2 rounded-full bg-lavender-100 hover:bg-lavender-200 text-plum-900 text-xs font-bold transition-colors">
-              + إضافة منتج
+            <div class="flex flex-wrap items-center gap-2">
+              <button id="add-from-site-btn" type="button" class="px-4 py-2 rounded-full brand-gradient-btn text-white text-xs font-bold shadow-sm transition-transform hover:-translate-y-0.5">
+                + إضافة منتج من الموقع
+              </button>
+              <button id="sync-site-cart-btn" type="button" class="hidden px-4 py-2 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition-colors">
+                سحب المنتجات المضافة من الموقع
+              </button>
+              <button id="toggle-manual-box-btn" type="button" class="px-4 py-2 rounded-full bg-lavender-100 hover:bg-lavender-200 text-plum-900 text-xs font-bold transition-colors">
+                + منتج يدوي (غير موجود بالموقع)
+              </button>
+            </div>
+          </div>
+
+          <!-- Waiting for Site Selection Banner -->
+          <div id="site-pick-banner" class="hidden bg-emerald-50 border border-emerald-200 rounded-2xl p-3.5 flex flex-wrap items-center justify-between gap-3">
+            <p class="text-xs font-bold text-emerald-800">
+              تم فتح الموقع في تبويب جديد: أضف المنتجات التي تريدها إلى السلة ثم ارجع لهذه الصفحة، وسيتم سحبها وجمع سعرها تلقائياً مع التوتال.
+            </p>
+            <button id="manual-pull-btn" type="button" class="px-3.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold">
+              سحب الآن
             </button>
           </div>
 
-          <!-- Interactive Items Builder -->
+          <!-- Manual Product Entry Box (Name + Qty + Price -> Auto adds to TOTAL) -->
+          <div id="manual-product-box" class="hidden bg-lavender-100/50 border border-lavender-300 rounded-2xl p-4 space-y-3">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-black text-plum-900">إضافة منتج يدوي غير موجود بالموقع (يُضاف للسعر الإجمالي تلقائياً)</span>
+              <button id="close-manual-box-btn" type="button" class="text-[11px] font-bold text-plum-500 hover:text-plum-900">إغلاق</button>
+            </div>
+            <div class="grid sm:grid-cols-12 gap-2.5">
+              <input id="manual-prod-name" type="text" placeholder="اسم المنتج والحجم / التفاصيل..."
+                     class="sm:col-span-6 px-3.5 py-2.5 rounded-xl border border-lavender-300 focus:border-plum-900 focus:outline-none text-xs font-bold text-plum-900 bg-white">
+              <input id="manual-prod-qty" type="number" min="1" value="1" placeholder="الكمية"
+                     class="sm:col-span-2 px-3 py-2.5 rounded-xl border border-lavender-300 focus:border-plum-900 focus:outline-none text-xs font-black text-center text-plum-900 bg-white">
+              <input id="manual-prod-price" type="number" min="0" step="any" placeholder="سعر القطعة (ج.م)"
+                     class="sm:col-span-2 px-3 py-2.5 rounded-xl border border-lavender-300 focus:border-plum-900 focus:outline-none text-xs font-black text-center text-plum-900 bg-white">
+              <button id="confirm-manual-prod-btn" type="button" class="sm:col-span-2 plum-btn font-bold py-2.5 px-3 rounded-xl text-xs">
+                إضافة للأوردر
+              </button>
+            </div>
+          </div>
+
+          <!-- Interactive Items List -->
           <div id="items-list-container" class="space-y-3"></div>
 
           <!-- Raw ITEM Preview / Direct Edit -->
@@ -293,7 +330,8 @@ const SHEET_LABELS = {
 const SESSION_KEY = 'alzahraa_worker_session_token';
 let currentOrder = null;
 let currentSheetKey = null;
-let parsedItems = [];
+let parsedItems = []; // { name, qty, unitPrice: number|null }
+let waitingForSiteCart = false;
 
 /* ===================== HELPERS ===================== */
 let toastTimer;
@@ -302,7 +340,7 @@ function showToast(msg) {
   t.textContent = msg;
   t.classList.remove('translate-y-24', 'opacity-0');
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => t.classList.add('translate-y-24', 'opacity-0'), 2800);
+  toastTimer = setTimeout(() => t.classList.add('translate-y-24', 'opacity-0'), 3000);
 }
 
 function getToken() {
@@ -312,6 +350,14 @@ function getToken() {
 function setToken(token) {
   if (token) sessionStorage.setItem(SESSION_KEY, token);
   else sessionStorage.removeItem(SESSION_KEY);
+}
+
+function adjustTotalBy(delta) {
+  if (!delta || isNaN(delta)) return;
+  const totalInput = document.getElementById('edit-total-input');
+  const current = parseFloat(totalInput.value) || 0;
+  const next = Math.max(0, Math.round((current + delta) * 100) / 100);
+  totalInput.value = next;
 }
 
 async function apiPost(url, payload) {
@@ -375,6 +421,7 @@ document.getElementById('logout-btn').addEventListener('click', async () => {
   setToken('');
   currentOrder = null;
   currentSheetKey = null;
+  waitingForSiteCart = false;
   document.getElementById('order-workspace').classList.add('hidden');
   document.getElementById('search-order-id').value = '';
   updateAuthUI();
@@ -406,9 +453,9 @@ function parseItemsString(str) {
   return tokens.map(tok => {
     const m = tok.match(/^(.*)\s*[×xX]\s*(\d+)$/);
     if (m) {
-      return { name: m[1].trim(), qty: parseInt(m[2], 10) || 1 };
+      return { name: m[1].trim(), qty: parseInt(m[2], 10) || 1, unitPrice: null };
     }
-    return { name: tok, qty: 1 };
+    return { name: tok, qty: 1, unitPrice: null };
   });
 }
 
@@ -426,7 +473,7 @@ function syncRawTextarea() {
 function renderItemsEditor() {
   const container = document.getElementById('items-list-container');
   if (parsedItems.length === 0) {
-    container.innerHTML = `<p class="text-xs text-plum-500 text-center py-4 bg-bloom-50/40 rounded-2xl">لا توجد منتجات حالياً، اضغط على "+ إضافة منتج"</p>`;
+    container.innerHTML = `<p class="text-xs text-plum-500 text-center py-4 bg-bloom-50/40 rounded-2xl">لا توجد منتجات حالياً، أضف منتجاً من الموقع أو يدوياً</p>`;
     syncRawTextarea();
     return;
   }
@@ -435,12 +482,17 @@ function renderItemsEditor() {
     <div class="flex flex-col sm:flex-row gap-2.5 items-stretch sm:items-center bg-white border border-lavender-200 rounded-2xl p-3">
       <input type="text" data-idx="${idx}" value="${it.name.replace(/"/g, '&quot;')}" placeholder="اسم المنتج والحجم / التفاصيل"
              class="item-name-input flex-1 px-3.5 py-2 rounded-xl border border-bloom-100 focus:border-plum-900 focus:outline-none text-xs font-bold text-plum-900">
-      <div class="flex items-center justify-between sm:justify-end gap-2">
+      <div class="flex flex-wrap items-center justify-between sm:justify-end gap-2">
         <div class="flex items-center gap-1.5">
           <span class="text-[11px] font-bold text-plum-500">الكمية:</span>
           <input type="number" min="1" data-idx="${idx}" value="${it.qty}"
                  class="item-qty-input w-16 px-2.5 py-2 rounded-xl border border-bloom-100 focus:border-plum-900 focus:outline-none text-xs font-black text-center text-plum-900">
         </div>
+        ${it.unitPrice !== null ? `
+          <span class="px-2.5 py-1.5 rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-200 text-[11px] font-bold">
+            ${it.unitPrice * it.qty} ج.م
+          </span>
+        ` : ''}
         <button type="button" data-idx="${idx}" class="delete-item-btn px-3 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-bold transition-colors">
           حذف
         </button>
@@ -456,15 +508,29 @@ function renderItemsEditor() {
   });
 
   container.querySelectorAll('.item-qty-input').forEach(inp => {
-    inp.addEventListener('input', () => {
-      parsedItems[parseInt(inp.dataset.idx, 10)].qty = Math.max(1, parseInt(inp.value, 10) || 1);
-      syncRawTextarea();
+    inp.addEventListener('change', () => {
+      const idx = parseInt(inp.dataset.idx, 10);
+      const oldQty = parsedItems[idx].qty;
+      const newQty = Math.max(1, parseInt(inp.value, 10) || 1);
+      inp.value = newQty;
+      parsedItems[idx].qty = newQty;
+      if (parsedItems[idx].unitPrice !== null) {
+        adjustTotalBy((newQty - oldQty) * parsedItems[idx].unitPrice);
+        renderItemsEditor();
+      } else {
+        syncRawTextarea();
+      }
     });
   });
 
   container.querySelectorAll('.delete-item-btn').forEach(btn => {
     btn.addEventListener('click', () => {
-      parsedItems.splice(parseInt(btn.dataset.idx, 10), 1);
+      const idx = parseInt(btn.dataset.idx, 10);
+      const removed = parsedItems[idx];
+      if (removed && removed.unitPrice !== null) {
+        adjustTotalBy(-(removed.unitPrice * removed.qty));
+      }
+      parsedItems.splice(idx, 1);
       renderItemsEditor();
     });
   });
@@ -472,9 +538,110 @@ function renderItemsEditor() {
   syncRawTextarea();
 }
 
-document.getElementById('add-item-row-btn').addEventListener('click', () => {
-  parsedItems.push({ name: '', qty: 1 });
+/* ===================== ADD FROM MAIN SITE (AUTO-SYNC CART) ===================== */
+function getSiteCartKey() {
+  return currentSheetKey === 'wholesale' ? 'alzahraa_wholesale_cart' : 'alzahraa_cart';
+}
+
+function pullProductsFromSiteCart(silent = false) {
+  if (!currentOrder) return;
+  const cartKey = getSiteCartKey();
+  let siteCart = [];
+  try { siteCart = JSON.parse(localStorage.getItem(cartKey)) || []; } catch(e) { siteCart = []; }
+
+  if (!Array.isArray(siteCart) || siteCart.length === 0) {
+    if (!silent) showToast('سلة الموقع فارغة، أضف منتجات للسلة أولاً من الموقع');
+    return;
+  }
+
+  let addedPrice = 0;
+  let addedCount = 0;
+
+  siteCart.forEach(item => {
+    const label = item.size ? `${item.name_ar}: ${item.size}` : item.name_ar;
+    const qty = Math.max(1, parseInt(item.qty, 10) || 1);
+    const unitPrice = parseFloat(item.price) || 0;
+    parsedItems.push({ name: label, qty, unitPrice });
+    addedPrice += unitPrice * qty;
+    addedCount += qty;
+  });
+
+  // تفريغ سلة الموقع بعد السحب لمنع التكرار
+  localStorage.setItem(cartKey, '[]');
+  waitingForSiteCart = false;
+  document.getElementById('site-pick-banner').classList.add('hidden');
+  document.getElementById('sync-site-cart-btn').classList.add('hidden');
+
+  adjustTotalBy(addedPrice);
   renderItemsEditor();
+  showToast(`تمت إضافة ${addedCount} قطعة من الموقع (+${addedPrice} ج.م للإجمالي)`);
+}
+
+document.getElementById('add-from-site-btn').addEventListener('click', () => {
+  if (!currentOrder) return;
+  const cartKey = getSiteCartKey();
+  // نبدأ بسلة نظيفة حتى نسحب فقط ما يضيفه العامل الآن
+  localStorage.setItem(cartKey, '[]');
+  waitingForSiteCart = true;
+
+  document.getElementById('site-pick-banner').classList.remove('hidden');
+  document.getElementById('sync-site-cart-btn').classList.remove('hidden');
+
+  const targetUrl = currentSheetKey === 'wholesale' ? 'wholesale.html#wholesale-shop' : 'retail.html#shop';
+  window.open(targetUrl, '_blank');
+});
+
+document.getElementById('sync-site-cart-btn').addEventListener('click', () => pullProductsFromSiteCart(false));
+document.getElementById('manual-pull-btn').addEventListener('click', () => pullProductsFromSiteCart(false));
+
+// سحب تلقائي بمجرد رجوع العامل لتبويب صفحة التعديل
+window.addEventListener('focus', () => {
+  if (waitingForSiteCart && currentOrder) {
+    pullProductsFromSiteCart(true);
+  }
+});
+
+/* ===================== ADD MANUAL PRODUCT (WITH PRICE -> AUTO-ADD TO TOTAL) ===================== */
+const manualBox = document.getElementById('manual-product-box');
+document.getElementById('toggle-manual-box-btn').addEventListener('click', () => {
+  manualBox.classList.toggle('hidden');
+  if (!manualBox.classList.contains('hidden')) {
+    document.getElementById('manual-prod-name').focus();
+  }
+});
+document.getElementById('close-manual-box-btn').addEventListener('click', () => {
+  manualBox.classList.add('hidden');
+});
+
+document.getElementById('confirm-manual-prod-btn').addEventListener('click', () => {
+  const nameInp = document.getElementById('manual-prod-name');
+  const qtyInp = document.getElementById('manual-prod-qty');
+  const priceInp = document.getElementById('manual-prod-price');
+
+  const name = nameInp.value.trim();
+  const qty = Math.max(1, parseInt(qtyInp.value, 10) || 1);
+  const unitPrice = parseFloat(priceInp.value);
+
+  if (!name) {
+    showToast('اكتب اسم المنتج اليدوي أولاً');
+    nameInp.focus();
+    return;
+  }
+  if (isNaN(unitPrice) || unitPrice < 0) {
+    showToast('اكتب سعر المنتج بشكل صحيح');
+    priceInp.focus();
+    return;
+  }
+
+  parsedItems.push({ name, qty, unitPrice });
+  adjustTotalBy(unitPrice * qty);
+  renderItemsEditor();
+
+  nameInp.value = '';
+  qtyInp.value = '1';
+  priceInp.value = '';
+  manualBox.classList.add('hidden');
+  showToast(`تمت إضافة المنتج اليدوي (+${unitPrice * qty} ج.م للإجمالي)`);
 });
 
 /* ===================== FETCH ORDER BY ID ===================== */
@@ -542,6 +709,10 @@ document.getElementById('fetch-btn').addEventListener('click', async () => {
     if (foundData) {
       currentOrder = foundData;
       currentSheetKey = foundSheet;
+      waitingForSiteCart = false;
+      document.getElementById('site-pick-banner').classList.add('hidden');
+      document.getElementById('sync-site-cart-btn').classList.add('hidden');
+      manualBox.classList.add('hidden');
 
       document.getElementById('ro-order-id').textContent = foundData.orderId || orderId;
       document.getElementById('ro-sheet-label').textContent = SHEET_LABELS[foundSheet] || foundSheet;
@@ -558,8 +729,7 @@ document.getElementById('fetch-btn').addEventListener('click', async () => {
       document.getElementById('cust-edit-name').value = foundData.name || '';
       document.getElementById('cust-edit-phone').value = foundData.phone || '';
       document.getElementById('cust-edit-address').value = foundData.address || '';
-      const govSelect = document.getElementById('cust-edit-gov');
-      govSelect.value = foundData.governorate || '';
+      document.getElementById('cust-edit-gov').value = foundData.governorate || '';
 
       document.getElementById('items-save-feedback').classList.add('hidden');
       document.getElementById('customer-save-feedback').classList.add('hidden');
