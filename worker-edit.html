@@ -1,0 +1,708 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ALZAHRAA | بوابة العمال لتعديل الأوردرات</title>
+
+<link rel="icon" type="image/jpeg" href="https://alzahraaco.com/logo.jpg">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#2E1F3D">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Tajawal:wght@300;400;500;700;800;900&display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com"></script>
+
+<script>
+  tailwind.config = {
+    theme: {
+      extend: {
+        fontFamily: {
+          logo: ['"Cormorant Garamond"', 'serif'],
+          arabic: ['Tajawal', 'sans-serif'],
+        },
+        colors: {
+          bloom: { 50:'#FEF6FA', 100:'#FCE9F3', 200:'#F7CFE4', 300:'#F2B0D2', 400:'#E88CBD' },
+          lavender: { 100:'#F1EBFC', 200:'#DFD0F7', 300:'#C6ABF0', 400:'#A87DE0', 500:'#8B5FC9' },
+          plum: { 900:'#2E1F3D', 700:'#4A3560', 500:'#6E5486' }
+        },
+        boxShadow: {
+          soft: '0 20px 45px -18px rgba(139, 95, 201, 0.28)'
+        }
+      }
+    }
+  }
+</script>
+
+<style>
+  * { font-family: 'Tajawal', sans-serif; }
+  .font-logo { font-family: 'Cormorant Garamond', serif; }
+  body { background: #FFFDFE; color: #2E1F3D; }
+  .brand-gradient-bg { background: radial-gradient(120% 120% at 100% 0%, #F1EBFC 0%, #FEF6FA 45%, #FFFFFF 100%); }
+  .brand-gradient-btn { background: linear-gradient(100deg, #E88CBD 0%, #C6ABF0 55%, #A87DE0 100%); }
+  .brand-gradient-btn:hover { background: linear-gradient(100deg, #DE79AF 0%, #B994ED 55%, #9A6BD8 100%); }
+  .plum-btn { background: #2E1F3D; color: #ffffff; transition: background .2s ease; }
+  .plum-btn:hover { background: #4A3560; }
+  .tab-btn { border-bottom: 3px solid transparent; transition: all .2s ease; }
+  .tab-btn.active { border-bottom-color: #8B5FC9; color: #2E1F3D; background: #F1EBFC; }
+  select.custom-select {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%236E5486' stroke-width='1.5' fill='none' fill-rule='evenodd'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: left .9rem center;
+    -webkit-appearance: none; appearance: none;
+  }
+  .toast { transition: transform .35s ease, opacity .35s ease; }
+</style>
+</head>
+
+<body class="antialiased min-h-screen flex flex-col brand-gradient-bg">
+
+<!-- ============ HEADER ============ -->
+<header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-bloom-100">
+  <div class="max-w-5xl mx-auto px-4 sm:px-6 h-[68px] flex items-center justify-between gap-3">
+    <div class="flex items-center gap-2.5">
+      <img src="logo.jpg" alt="ALZAHRAA" class="h-10 w-10 rounded-full object-cover" onerror="this.style.display='none'">
+      <div>
+        <span class="font-logo italic text-2xl tracking-wide text-plum-900 leading-none block">ALZAHRAA</span>
+        <span class="text-[11px] font-bold text-lavender-500">بوابة تعديل الأوردرات للعمال</span>
+      </div>
+    </div>
+
+    <div class="flex items-center gap-2">
+      <button id="logout-btn" type="button" class="hidden px-4 py-2 rounded-full border border-rose-200 bg-rose-50 text-rose-600 hover:bg-rose-100 text-xs font-bold transition-colors">
+        تسجيل الخروج
+      </button>
+    </div>
+  </div>
+</header>
+
+<!-- ============ MAIN ============ -->
+<main class="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 py-8 sm:py-12">
+
+  <!-- ============ LOGIN VIEW ============ -->
+  <section id="login-view" class="max-w-md mx-auto bg-white rounded-[2rem] border border-lavender-200 shadow-soft p-7 sm:p-9 text-center">
+    <div class="w-16 h-16 mx-auto rounded-2xl bg-plum-900 text-white flex items-center justify-center mb-5 shadow-md">
+      <svg class="w-8 h-8" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+        <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+      </svg>
+    </div>
+    <h1 class="text-2xl font-black text-plum-900">تسجيل دخول العمال</h1>
+    <p class="text-sm text-plum-500 mt-2">أدخل كلمة المرور المشتركة للوصول إلى صفحة تعديل الأوردرات</p>
+
+    <form id="login-form" class="mt-6 space-y-3.5">
+      <input id="worker-password" type="password" autocomplete="current-password" required placeholder="كلمة المرور..."
+             class="w-full px-4 py-3 rounded-xl border border-lavender-200 focus:border-plum-900 focus:outline-none text-center font-bold text-plum-900 text-base">
+      <div id="login-error" class="hidden text-xs font-bold text-rose-600 bg-rose-50 border border-rose-200 rounded-xl px-3 py-2"></div>
+      <button id="login-submit-btn" type="submit" class="w-full brand-gradient-btn text-white font-bold py-3.5 rounded-full shadow-soft text-base">
+        دخول
+      </button>
+    </form>
+  </section>
+
+  <!-- ============ WORKER DASHBOARD VIEW ============ -->
+  <section id="dashboard-view" class="hidden space-y-6">
+
+    <!-- Order Search Box -->
+    <div class="bg-white rounded-3xl border border-lavender-200 shadow-soft p-5 sm:p-7">
+      <h2 class="text-lg font-black text-plum-900 mb-1">البحث عن الأوردر</h2>
+      <p class="text-xs text-plum-500 mb-4">أدخل رقم الأوردر (Order ID) لجلب بياناته من الشيت الأصلي</p>
+
+      <div class="grid sm:grid-cols-12 gap-3">
+        <div class="sm:col-span-6">
+          <input id="search-order-id" type="text" placeholder="مثال: ZHR-1124-4829 أو ZOFF-1234 أو ZWH-4829"
+                 class="w-full px-4 py-3 rounded-xl border border-lavender-300 focus:border-plum-900 focus:outline-none text-sm font-bold text-plum-900" dir="ltr" style="text-align:right">
+        </div>
+        <div class="sm:col-span-3">
+          <select id="search-sheet-select" class="custom-select w-full px-4 py-3 rounded-xl border border-lavender-300 focus:border-plum-900 focus:outline-none text-sm font-bold text-plum-900 bg-white">
+            <option value="auto" selected>تلقائي حسب الـ ID</option>
+            <option value="retail">شيت القطاعي (ZHR)</option>
+            <option value="offers">شيت العروض (ZOFF)</option>
+            <option value="wholesale">شيت الجملة (ZWH)</option>
+          </select>
+        </div>
+        <div class="sm:col-span-3">
+          <button id="fetch-btn" type="button" class="w-full plum-btn font-bold py-3 px-5 rounded-xl text-sm">
+            جلب الأوردر
+          </button>
+        </div>
+      </div>
+
+      <div id="search-status" class="hidden mt-3 text-xs font-bold rounded-xl px-3.5 py-2.5"></div>
+    </div>
+
+    <!-- Loaded Order Container -->
+    <div id="order-workspace" class="hidden space-y-5">
+
+      <!-- Read-Only Order Meta Header -->
+      <div class="bg-white rounded-3xl border border-bloom-100 shadow-sm p-5 flex flex-wrap items-center justify-between gap-4">
+        <div class="flex flex-wrap items-center gap-3">
+          <span class="px-3.5 py-1.5 rounded-full bg-plum-900 text-white text-xs font-bold" id="ro-order-id" dir="ltr"></span>
+          <span class="px-3 py-1 rounded-full bg-lavender-100 text-lavender-500 text-xs font-bold" id="ro-sheet-label"></span>
+          <span class="px-3 py-1 rounded-full bg-bloom-50 text-plum-700 text-xs font-bold">الحالة: <strong id="ro-status">—</strong></span>
+          <span class="text-xs text-plum-500">التاريخ: <strong id="ro-date">—</strong></span>
+        </div>
+        <span class="text-[11px] font-bold text-plum-500 bg-gray-50 px-3 py-1 rounded-full border border-gray-200">
+          الحقول الإدارية للقراءة فقط
+        </span>
+      </div>
+
+      <!-- Two Strictly Separate Tabs -->
+      <div class="bg-white rounded-3xl border border-lavender-200 shadow-soft overflow-hidden">
+        <div class="grid grid-cols-2 border-b border-lavender-100 bg-bloom-50/50">
+          <button id="tab-btn-items" type="button" class="tab-btn active py-4 px-3 text-sm sm:text-base font-black text-plum-700 text-center">
+            تعديل تفاصيل الأوردر
+          </button>
+          <button id="tab-btn-customer" type="button" class="tab-btn py-4 px-3 text-sm sm:text-base font-black text-plum-700 text-center">
+            تعديل بيانات العميل
+          </button>
+        </div>
+
+        <!-- ============ TAB 1: تعديل تفاصيل الأوردر (ITEM & TOTAL ONLY) ============ -->
+        <div id="tab-panel-items" class="p-5 sm:p-7 space-y-5">
+          <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-bloom-50">
+            <div>
+              <h3 class="text-base font-black text-plum-900">تعديل تفاصيل الأوردر (ITEM و TOTAL فقط)</h3>
+              <p class="text-xs text-plum-500 mt-0.5">يمكنك إضافة منتجات، حذف منتجات، تعديل الكميات أو التفاصيل، وتعديل الإجمالي</p>
+            </div>
+            <button id="add-item-row-btn" type="button" class="px-4 py-2 rounded-full bg-lavender-100 hover:bg-lavender-200 text-plum-900 text-xs font-bold transition-colors">
+              + إضافة منتج
+            </button>
+          </div>
+
+          <!-- Interactive Items Builder -->
+          <div id="items-list-container" class="space-y-3"></div>
+
+          <!-- Raw ITEM Preview / Direct Edit -->
+          <div class="bg-bloom-50/70 rounded-2xl p-4 border border-bloom-100 space-y-2">
+            <label for="raw-item-textarea" class="block text-xs font-bold text-plum-900">
+              النص النهائي لعمود ITEM في الشيت (يُحدّث تلقائياً أو يمكنك تعديله مباشرة):
+            </label>
+            <textarea id="raw-item-textarea" rows="3"
+                      class="w-full px-3.5 py-2.5 rounded-xl border border-lavender-200 focus:border-plum-900 focus:outline-none text-xs font-bold text-plum-900 bg-white"></textarea>
+          </div>
+
+          <!-- TOTAL Field -->
+          <div class="grid sm:grid-cols-2 gap-4 items-end">
+            <div>
+              <label for="edit-total-input" class="block text-xs font-bold text-plum-900 mb-1.5">
+                إجمالي سعر الأوردر (TOTAL) — بالجنيه المصري:
+              </label>
+              <input id="edit-total-input" type="number" min="0" step="any"
+                     class="w-full px-4 py-3 rounded-xl border border-lavender-300 focus:border-plum-900 focus:outline-none text-base font-black text-plum-900 bg-white">
+            </div>
+            <button id="save-items-btn" type="button" class="w-full brand-gradient-btn text-white font-bold py-3.5 px-6 rounded-full shadow-soft text-sm">
+              حفظ تعديلات تفاصيل الأوردر في الشيت
+            </button>
+          </div>
+
+          <div id="items-save-feedback" class="hidden text-xs font-bold rounded-xl px-4 py-3"></div>
+        </div>
+
+        <!-- ============ TAB 2: تعديل بيانات العميل (NAME, PHONE, ADDRESS, GOVERNORATE ONLY) ============ -->
+        <div id="tab-panel-customer" class="hidden p-5 sm:p-7 space-y-5">
+          <div class="pb-3 border-b border-bloom-50">
+            <h3 class="text-base font-black text-plum-900">تعديل بيانات العميل فقط</h3>
+            <p class="text-xs text-plum-500 mt-0.5">يمكنك تعديل بيان واحد أو أكثر ثم الضغط على حفظ التعديلات</p>
+          </div>
+
+          <div class="grid sm:grid-cols-2 gap-4">
+            <div>
+              <label for="cust-edit-name" class="block text-xs font-bold text-plum-900 mb-1.5">الاسم (Customer Name)</label>
+              <input id="cust-edit-name" type="text"
+                     class="w-full px-4 py-3 rounded-xl border border-lavender-200 focus:border-plum-900 focus:outline-none text-sm font-bold text-plum-900 bg-white">
+            </div>
+
+            <div>
+              <label for="cust-edit-phone" class="block text-xs font-bold text-plum-900 mb-1.5">رقم الهاتف (Phone Number)</label>
+              <input id="cust-edit-phone" type="tel"
+                     class="w-full px-4 py-3 rounded-xl border border-lavender-200 focus:border-plum-900 focus:outline-none text-sm font-bold text-plum-900 bg-white">
+            </div>
+
+            <div>
+              <label for="cust-edit-gov" class="block text-xs font-bold text-plum-900 mb-1.5">المحافظة (Governorate)</label>
+              <select id="cust-edit-gov" class="custom-select w-full px-4 py-3 rounded-xl border border-lavender-200 focus:border-plum-900 focus:outline-none text-sm font-bold text-plum-900 bg-white">
+                <option value="">اختر المحافظة...</option>
+                <option value="القاهرة">القاهرة</option>
+                <option value="الجيزة">الجيزة</option>
+                <option value="الأسكندرية">الأسكندرية</option>
+                <option value="الدقهلية">الدقهلية</option>
+                <option value="البحر الأحمر">البحر الأحمر</option>
+                <option value="البحيرة">البحيرة</option>
+                <option value="الفيوم">الفيوم</option>
+                <option value="الغربية">الغربية</option>
+                <option value="الإسماعيلية">الإسماعيلية</option>
+                <option value="المنوفية">المنوفية</option>
+                <option value="المنيا">المنيا</option>
+                <option value="القليوبية">القليوبية</option>
+                <option value="الوادي الجديد">الوادي الجديد</option>
+                <option value="السويس">السويس</option>
+                <option value="الشرقية">الشرقية</option>
+                <option value="أسوان">أسوان</option>
+                <option value="أسيوط">أسيوط</option>
+                <option value="بني سويف">بني سويف</option>
+                <option value="بورسعيد">بورسعيد</option>
+                <option value="دمياط">دمياط</option>
+                <option value="قنا">قنا</option>
+                <option value="جنوب سيناء">جنوب سيناء</option>
+                <option value="كفر الشيخ">كفر الشيخ</option>
+                <option value="مطروح">مطروح</option>
+                <option value="الأقصر">الأقصر</option>
+                <option value="سوهاج">سوهاج</option>
+                <option value="شمال سيناء">شمال سيناء</option>
+              </select>
+            </div>
+
+            <div>
+              <label for="cust-edit-address" class="block text-xs font-bold text-plum-900 mb-1.5">العنوان التفصيلي (Detailed Address)</label>
+              <input id="cust-edit-address" type="text"
+                     class="w-full px-4 py-3 rounded-xl border border-lavender-200 focus:border-plum-900 focus:outline-none text-sm font-bold text-plum-900 bg-white">
+            </div>
+          </div>
+
+          <div class="pt-2">
+            <button id="save-customer-btn" type="button" class="w-full sm:w-auto brand-gradient-btn text-white font-bold py-3.5 px-10 rounded-full shadow-soft text-sm">
+              حفظ تعديلات بيانات العميل في الشيت
+            </button>
+          </div>
+
+          <div id="customer-save-feedback" class="hidden text-xs font-bold rounded-xl px-4 py-3"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 translate-y-24 opacity-0 z-[60] bg-plum-900 text-white text-sm font-medium px-5 py-3 rounded-full shadow-lg toast"></div>
+
+<script>
+/* ===================== BACKEND ENDPOINTS (SAME ORIGINAL SHEETS) ===================== */
+const ENDPOINTS = {
+  retail: 'https://script.google.com/macros/s/AKfycbzoVA9s6Jca8D3gqBvFIwUezcsi98kkusXTDVsRD7wgvSBhON1nnL0USM4wqc3GPvcS/exec',
+  offers: 'https://script.google.com/macros/s/AKfycbx8qm8KKqWXu7h9nlIAbBQztyl56X12OrxpKrP5AG1hCVuudhdk7CkgPIdwccZdaoWhFg/exec',
+  wholesale: 'https://script.google.com/macros/s/AKfycbz6ZJ4F-HI6HcY8zxxvwKxaz68v_nlM3C06wfE3l1R4hjgRuiM8trgexAmJznviWBd-Jg/exec'
+};
+
+const SHEET_LABELS = {
+  retail: 'شيت القطاعي',
+  offers: 'شيت العروض',
+  wholesale: 'شيت الجملة'
+};
+
+const SESSION_KEY = 'alzahraa_worker_session_token';
+let currentOrder = null;
+let currentSheetKey = null;
+let parsedItems = [];
+
+/* ===================== HELPERS ===================== */
+let toastTimer;
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.remove('translate-y-24', 'opacity-0');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.add('translate-y-24', 'opacity-0'), 2800);
+}
+
+function getToken() {
+  return sessionStorage.getItem(SESSION_KEY) || '';
+}
+
+function setToken(token) {
+  if (token) sessionStorage.setItem(SESSION_KEY, token);
+  else sessionStorage.removeItem(SESSION_KEY);
+}
+
+async function apiPost(url, payload) {
+  const res = await fetch(url, {
+    method: 'POST',
+    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+    body: JSON.stringify(payload)
+  });
+  if (!res.ok) throw new Error('HTTP ' + res.status);
+  return await res.json();
+}
+
+function updateAuthUI() {
+  const loggedIn = Boolean(getToken());
+  document.getElementById('login-view').classList.toggle('hidden', loggedIn);
+  document.getElementById('dashboard-view').classList.toggle('hidden', !loggedIn);
+  document.getElementById('logout-btn').classList.toggle('hidden', !loggedIn);
+}
+
+/* ===================== LOGIN & LOGOUT (BACKEND-VERIFIED ONLY) ===================== */
+document.getElementById('login-form').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const pwdInput = document.getElementById('worker-password');
+  const errBox = document.getElementById('login-error');
+  const btn = document.getElementById('login-submit-btn');
+  const password = pwdInput.value.trim();
+
+  errBox.classList.add('hidden');
+  btn.disabled = true;
+  btn.textContent = 'جاري التحقق...';
+
+  try {
+    const data = await apiPost(ENDPOINTS.retail, {
+      action: 'workerLogin',
+      password: password
+    });
+
+    if (data && data.ok && data.token) {
+      setToken(data.token);
+      pwdInput.value = '';
+      updateAuthUI();
+      showToast('تم تسجيل الدخول بنجاح');
+    } else {
+      errBox.textContent = (data && data.error) || 'كلمة المرور غير صحيحة';
+      errBox.classList.remove('hidden');
+    }
+  } catch (err) {
+    errBox.textContent = 'تعذر الاتصال بالخادم، تأكد من نشر كود Apps Script المحدث';
+    errBox.classList.remove('hidden');
+  } finally {
+    btn.disabled = false;
+    btn.textContent = 'دخول';
+  }
+});
+
+document.getElementById('logout-btn').addEventListener('click', async () => {
+  const token = getToken();
+  if (token) {
+    apiPost(ENDPOINTS.retail, { action: 'workerLogout', token }).catch(() => {});
+  }
+  setToken('');
+  currentOrder = null;
+  currentSheetKey = null;
+  document.getElementById('order-workspace').classList.add('hidden');
+  document.getElementById('search-order-id').value = '';
+  updateAuthUI();
+  showToast('تم تسجيل الخروج');
+});
+
+/* ===================== TABS SWITCHING ===================== */
+const tabBtnItems = document.getElementById('tab-btn-items');
+const tabBtnCustomer = document.getElementById('tab-btn-customer');
+const tabPanelItems = document.getElementById('tab-panel-items');
+const tabPanelCustomer = document.getElementById('tab-panel-customer');
+
+function switchTab(tab) {
+  const isItems = tab === 'items';
+  tabBtnItems.classList.toggle('active', isItems);
+  tabBtnCustomer.classList.toggle('active', !isItems);
+  tabPanelItems.classList.toggle('hidden', !isItems);
+  tabPanelCustomer.classList.toggle('hidden', isItems);
+}
+
+tabBtnItems.addEventListener('click', () => switchTab('items'));
+tabBtnCustomer.addEventListener('click', () => switchTab('customer'));
+
+/* ===================== PARSE & RENDER ITEMS ===================== */
+function parseItemsString(str) {
+  const raw = String(str || '').trim();
+  if (!raw) return [];
+  const tokens = raw.split(/\)\s*,\s*\(/).map(s => s.replace(/^\(/, '').replace(/\)$/, '').trim()).filter(Boolean);
+  return tokens.map(tok => {
+    const m = tok.match(/^(.*)\s*[×xX]\s*(\d+)$/);
+    if (m) {
+      return { name: m[1].trim(), qty: parseInt(m[2], 10) || 1 };
+    }
+    return { name: tok, qty: 1 };
+  });
+}
+
+function serializeItemsList() {
+  return parsedItems
+    .filter(it => it.name.trim() !== '')
+    .map(it => `(${it.name.trim()} × ${Math.max(1, parseInt(it.qty, 10) || 1)})`)
+    .join(', ');
+}
+
+function syncRawTextarea() {
+  document.getElementById('raw-item-textarea').value = serializeItemsList();
+}
+
+function renderItemsEditor() {
+  const container = document.getElementById('items-list-container');
+  if (parsedItems.length === 0) {
+    container.innerHTML = `<p class="text-xs text-plum-500 text-center py-4 bg-bloom-50/40 rounded-2xl">لا توجد منتجات حالياً، اضغط على "+ إضافة منتج"</p>`;
+    syncRawTextarea();
+    return;
+  }
+
+  container.innerHTML = parsedItems.map((it, idx) => `
+    <div class="flex flex-col sm:flex-row gap-2.5 items-stretch sm:items-center bg-white border border-lavender-200 rounded-2xl p-3">
+      <input type="text" data-idx="${idx}" value="${it.name.replace(/"/g, '&quot;')}" placeholder="اسم المنتج والحجم / التفاصيل"
+             class="item-name-input flex-1 px-3.5 py-2 rounded-xl border border-bloom-100 focus:border-plum-900 focus:outline-none text-xs font-bold text-plum-900">
+      <div class="flex items-center justify-between sm:justify-end gap-2">
+        <div class="flex items-center gap-1.5">
+          <span class="text-[11px] font-bold text-plum-500">الكمية:</span>
+          <input type="number" min="1" data-idx="${idx}" value="${it.qty}"
+                 class="item-qty-input w-16 px-2.5 py-2 rounded-xl border border-bloom-100 focus:border-plum-900 focus:outline-none text-xs font-black text-center text-plum-900">
+        </div>
+        <button type="button" data-idx="${idx}" class="delete-item-btn px-3 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-bold transition-colors">
+          حذف
+        </button>
+      </div>
+    </div>
+  `).join('');
+
+  container.querySelectorAll('.item-name-input').forEach(inp => {
+    inp.addEventListener('input', () => {
+      parsedItems[parseInt(inp.dataset.idx, 10)].name = inp.value;
+      syncRawTextarea();
+    });
+  });
+
+  container.querySelectorAll('.item-qty-input').forEach(inp => {
+    inp.addEventListener('input', () => {
+      parsedItems[parseInt(inp.dataset.idx, 10)].qty = Math.max(1, parseInt(inp.value, 10) || 1);
+      syncRawTextarea();
+    });
+  });
+
+  container.querySelectorAll('.delete-item-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      parsedItems.splice(parseInt(btn.dataset.idx, 10), 1);
+      renderItemsEditor();
+    });
+  });
+
+  syncRawTextarea();
+}
+
+document.getElementById('add-item-row-btn').addEventListener('click', () => {
+  parsedItems.push({ name: '', qty: 1 });
+  renderItemsEditor();
+});
+
+/* ===================== FETCH ORDER BY ID ===================== */
+document.getElementById('fetch-btn').addEventListener('click', async () => {
+  const token = getToken();
+  if (!token) { updateAuthUI(); return; }
+
+  const orderId = document.getElementById('search-order-id').value.trim();
+  const sheetChoice = document.getElementById('search-sheet-select').value;
+  const statusEl = document.getElementById('search-status');
+  const btn = document.getElementById('fetch-btn');
+
+  if (!orderId) {
+    showToast('أدخل رقم الأوردر (Order ID) أولاً');
+    return;
+  }
+
+  btn.disabled = true;
+  btn.textContent = 'جاري البحث...';
+  statusEl.className = 'mt-3 text-xs font-bold rounded-xl px-3.5 py-2.5 bg-lavender-100 text-plum-900';
+  statusEl.textContent = 'جاري جلب بيانات الأوردر من الشيت الأصلي...';
+  statusEl.classList.remove('hidden');
+
+  const upper = orderId.toUpperCase();
+  let orderToTry = [];
+  if (sheetChoice !== 'auto') {
+    orderToTry = [sheetChoice];
+  } else if (upper.startsWith('ZOFF')) {
+    orderToTry = ['offers', 'retail', 'wholesale'];
+  } else if (upper.startsWith('ZWH')) {
+    orderToTry = ['wholesale', 'retail', 'offers'];
+  } else {
+    orderToTry = ['retail', 'offers', 'wholesale'];
+  }
+
+  let foundData = null;
+  let foundSheet = null;
+  let authFailed = false;
+
+  try {
+    for (const sk of orderToTry) {
+      const res = await apiPost(ENDPOINTS[sk], {
+        action: 'workerGetOrder',
+        token: token,
+        orderId: orderId
+      });
+      if (res && res.code === 'UNAUTHORIZED') {
+        authFailed = true;
+        break;
+      }
+      if (res && res.ok && res.order) {
+        foundData = res.order;
+        foundSheet = sk;
+        break;
+      }
+    }
+
+    if (authFailed) {
+      setToken('');
+      updateAuthUI();
+      showToast('انتهت صلاحية الجلسة، يرجى تسجيل الدخول مجدداً');
+      return;
+    }
+
+    if (foundData) {
+      currentOrder = foundData;
+      currentSheetKey = foundSheet;
+
+      document.getElementById('ro-order-id').textContent = foundData.orderId || orderId;
+      document.getElementById('ro-sheet-label').textContent = SHEET_LABELS[foundSheet] || foundSheet;
+      document.getElementById('ro-status').textContent = foundData.status || 'غير محدد';
+      document.getElementById('ro-date').textContent = foundData.date || '—';
+
+      // Populate Tab 1 (ITEM & TOTAL)
+      parsedItems = parseItemsString(foundData.items);
+      renderItemsEditor();
+      document.getElementById('raw-item-textarea').value = foundData.items || '';
+      document.getElementById('edit-total-input').value = foundData.total !== undefined ? foundData.total : '';
+
+      // Populate Tab 2 (Customer Info)
+      document.getElementById('cust-edit-name').value = foundData.name || '';
+      document.getElementById('cust-edit-phone').value = foundData.phone || '';
+      document.getElementById('cust-edit-address').value = foundData.address || '';
+      const govSelect = document.getElementById('cust-edit-gov');
+      govSelect.value = foundData.governorate || '';
+
+      document.getElementById('items-save-feedback').classList.add('hidden');
+      document.getElementById('customer-save-feedback').classList.add('hidden');
+      document.getElementById('order-workspace').classList.remove('hidden');
+
+      statusEl.className = 'mt-3 text-xs font-bold rounded-xl px-3.5 py-2.5 bg-emerald-50 text-emerald-700 border border-emerald-200';
+      statusEl.textContent = `تم جلب الأوردر (${foundData.orderId}) بنجاح من ${SHEET_LABELS[foundSheet]}`;
+    } else {
+      document.getElementById('order-workspace').classList.add('hidden');
+      statusEl.className = 'mt-3 text-xs font-bold rounded-xl px-3.5 py-2.5 bg-rose-50 text-rose-600 border border-rose-200';
+      statusEl.textContent = 'لم يتم العثور على هذا الأوردر في الشيت. تأكد من صحة Order ID.';
+    }
+  } catch (err) {
+    statusEl.className = 'mt-3 text-xs font-bold rounded-xl px-3.5 py-2.5 bg-rose-50 text-rose-600 border border-rose-200';
+    statusEl.textContent = 'حدث خطأ أثناء الاتصال بالشيت. يرجى المحاولة مرة أخرى.';
+  } finally {
+    btn.disabled = false;
+    btn.textContent = 'جلب الأوردر';
+  }
+});
+
+/* ===================== SAVE TAB 1: ITEM & TOTAL ONLY ===================== */
+document.getElementById('save-items-btn').addEventListener('click', async () => {
+  if (!currentOrder || !currentSheetKey) return;
+  const token = getToken();
+  if (!token) { updateAuthUI(); return; }
+
+  const itemsText = document.getElementById('raw-item-textarea').value.trim();
+  const totalVal = document.getElementById('edit-total-input').value.trim();
+  const fb = document.getElementById('items-save-feedback');
+  const btn = document.getElementById('save-items-btn');
+
+  if (!itemsText) {
+    fb.className = 'text-xs font-bold rounded-xl px-4 py-3 bg-rose-50 text-rose-600 border border-rose-200';
+    fb.textContent = 'لا يمكن حفظ عمود ITEM فارغاً.';
+    fb.classList.remove('hidden');
+    return;
+  }
+
+  btn.disabled = true;
+  btn.textContent = 'جاري الحفظ...';
+  fb.classList.add('hidden');
+
+  try {
+    const res = await apiPost(ENDPOINTS[currentSheetKey], {
+      action: 'workerUpdateOrderItems',
+      token: token,
+      orderId: currentOrder.orderId,
+      items: itemsText,
+      total: totalVal === '' ? '' : Number(totalVal)
+    });
+
+    if (res && res.code === 'UNAUTHORIZED') {
+      setToken('');
+      updateAuthUI();
+      showToast('انتهت الجلسة، يرجى تسجيل الدخول مرة أخرى');
+      return;
+    }
+
+    if (res && res.ok) {
+      fb.className = 'text-xs font-bold rounded-xl px-4 py-3 bg-emerald-50 text-emerald-700 border border-emerald-200';
+      fb.textContent = 'تم حفظ تعديلات تفاصيل الأوردر (ITEM و TOTAL) في الشيت الأصلي بنجاح.';
+      fb.classList.remove('hidden');
+      showToast('تم حفظ تفاصيل الأوردر بنجاح');
+    } else {
+      fb.className = 'text-xs font-bold rounded-xl px-4 py-3 bg-rose-50 text-rose-600 border border-rose-200';
+      fb.textContent = (res && res.error) || 'فشل حفظ التعديلات، يرجى المحاولة مجدداً.';
+      fb.classList.remove('hidden');
+    }
+  } catch (err) {
+    fb.className = 'text-xs font-bold rounded-xl px-4 py-3 bg-rose-50 text-rose-600 border border-rose-200';
+    fb.textContent = 'تعذر الاتصال بالشيت لحفظ التعديلات.';
+    fb.classList.remove('hidden');
+  } finally {
+    btn.disabled = false;
+    btn.textContent = 'حفظ تعديلات تفاصيل الأوردر في الشيت';
+  }
+});
+
+/* ===================== SAVE TAB 2: CUSTOMER DATA ONLY ===================== */
+document.getElementById('save-customer-btn').addEventListener('click', async () => {
+  if (!currentOrder || !currentSheetKey) return;
+  const token = getToken();
+  if (!token) { updateAuthUI(); return; }
+
+  const name = document.getElementById('cust-edit-name').value.trim();
+  const phone = document.getElementById('cust-edit-phone').value.trim();
+  const address = document.getElementById('cust-edit-address').value.trim();
+  const governorate = document.getElementById('cust-edit-gov').value.trim();
+  const fb = document.getElementById('customer-save-feedback');
+  const btn = document.getElementById('save-customer-btn');
+
+  if (!name && !phone && !address && !governorate) {
+    fb.className = 'text-xs font-bold rounded-xl px-4 py-3 bg-rose-50 text-rose-600 border border-rose-200';
+    fb.textContent = 'يرجى إدخال بيان واحد على الأقل للحفظ.';
+    fb.classList.remove('hidden');
+    return;
+  }
+
+  btn.disabled = true;
+  btn.textContent = 'جاري الحفظ...';
+  fb.classList.add('hidden');
+
+  try {
+    const res = await apiPost(ENDPOINTS[currentSheetKey], {
+      action: 'workerUpdateCustomer',
+      token: token,
+      orderId: currentOrder.orderId,
+      name: name,
+      phone: phone,
+      address: address,
+      governorate: governorate
+    });
+
+    if (res && res.code === 'UNAUTHORIZED') {
+      setToken('');
+      updateAuthUI();
+      showToast('انتهت الجلسة، يرجى تسجيل الدخول مرة أخرى');
+      return;
+    }
+
+    if (res && res.ok) {
+      fb.className = 'text-xs font-bold rounded-xl px-4 py-3 bg-emerald-50 text-emerald-700 border border-emerald-200';
+      fb.textContent = 'تم حفظ تعديلات بيانات العميل (الاسم / الهاتف / العنوان / المحافظة) في الشيت الأصلي بنجاح.';
+      fb.classList.remove('hidden');
+      showToast('تم حفظ بيانات العميل بنجاح');
+    } else {
+      fb.className = 'text-xs font-bold rounded-xl px-4 py-3 bg-rose-50 text-rose-600 border border-rose-200';
+      fb.textContent = (res && res.error) || 'فشل حفظ بيانات العميل، يرجى المحاولة مجدداً.';
+      fb.classList.remove('hidden');
+    }
+  } catch (err) {
+    fb.className = 'text-xs font-bold rounded-xl px-4 py-3 bg-rose-50 text-rose-600 border border-rose-200';
+    fb.textContent = 'تعذر الاتصال بالشيت لحفظ التعديلات.';
+    fb.classList.remove('hidden');
+  } finally {
+    btn.disabled = false;
+    btn.textContent = 'حفظ تعديلات بيانات العميل في الشيت';
+  }
+});
+
+/* ===================== INIT ===================== */
+updateAuthUI();
+</script>
+</body>
+</html>

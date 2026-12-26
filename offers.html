@@ -201,8 +201,23 @@
   </section>
 
   <!-- ============ OFFERS GRID ============ -->
-  <section id="offers-shop" class="max-w-7xl mx-auto px-5 sm:px-8 py-16">
-    <div id="offers-grid" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-7"></div>
+  <section id="offers-shop" class="max-w-7xl mx-auto px-5 sm:px-8 py-16 relative">
+    <div id="offers-wrapper" class="relative">
+      <div id="offers-grid" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-7 transition-all duration-300"></div>
+
+      <!-- Overlay for Coming Soon / Faded Offers (لإعادة التفعيل مستقبلاً: غيّر OFFERS_COMING_SOON إلى false) -->
+      <div id="offers-coming-soon-overlay" class="hidden absolute inset-0 z-20 flex items-start sm:items-center justify-center pt-16 sm:pt-0 px-4">
+        <div class="sticky top-1/3 bg-white/92 backdrop-blur-md border-2 border-pink-200 shadow-2xl rounded-[2rem] px-8 py-8 sm:px-12 sm:py-10 text-center max-w-lg mx-auto">
+          <span class="tag-pill offers-btn mb-3 shadow-sm">قريبًا جدًا</span>
+          <h2 class="text-2xl sm:text-3xl font-black text-plum-900 leading-snug">
+            انتظروا أقوى عروضنا قريبًا
+          </h2>
+          <p class="text-sm text-plum-500 mt-3 leading-relaxed">
+            نجهّز لكم الآن باقة جديدة ومميزة من أقوى عروض ALZAHRAA بأسعار استثنائية. تابعونا قريبًا!
+          </p>
+        </div>
+      </div>
+    </div>
 
     <div class="mt-14 text-center">
       <a href="retail.html#shop" class="inline-flex items-center gap-2 brand-gradient-btn text-white font-bold px-8 py-3.5 rounded-full shadow-soft transition-transform hover:-translate-y-0.5">
@@ -557,7 +572,11 @@ const RETAIL_CATALOG = [
   { id:'s54', cat:'skin', name_ar:'لوشن كوسركس المرطب', image:'cosrx_moisturizing_lotion.jpg', variants:[{label:'5g',price:165},{label:'10g',price:320},{label:'15g',price:430},{label:'30g',price:580},{label:'الحجم الكامل',price:1150}] },
   { id:'s55', cat:'skin', name_ar:'سِت سنتيلا البيضاء', image:'centella_white_set.jpg', fixedPrice:1300 },
   { id:'c1', cat:'coffee', name_ar:'بن العميد تركي', image:'al_ameed_turkish.jpg', variants:[{label:'بن وسط محوج',price:485},{label:'بن ساده',price:485},{label:'بن ساده فاتح',price:485},{label:'ساده وسط',price:485},{label:'بن محوج',price:485},{label:'بن محوج فاتح',price:485}] },
-  { id:'c2', cat:'coffee', name_ar:'بن العميد فرنسي', image:'al_ameed_french.jpg', variants:[{label:'فرنسي حليب',price:530},{label:'فرنسي جوز هند',price:530},{label:'فرنسي بندق',price:530},{label:'فرنسي شكلاته',price:530}] }
+  { id:'c2', cat:'coffee', name_ar:'بن العميد فرنسي', image:'al_ameed_french.jpg', variants:[{label:'فرنسي حليب',price:530},{label:'فرنسي جوز هند',price:530},{label:'فرنسي بندق',price:530},{label:'فرنسي شكلاته',price:530}] },
+  { id:'h33', cat:'hair', name_ar:'زيت مهابهارينج 100 مل', image:'', fixedPrice:350 },
+  { id:'h34', cat:'hair', name_ar:'زيت زيتون Organic بحموضة 0.8', image:'', variants:[{label:'1 لتر',price:500},{label:'نصف لتر',price:280}] },
+  { id:'s56', cat:'skin', name_ar:'دون رول', image:'', fixedPrice:210 },
+  { id:'h35', cat:'hair', name_ar:'أملا الهندي 200 مل', image:'', fixedPrice:450 }
 ];
 
 /* ===================== UNIFIED CART STATE ===================== */
@@ -1105,8 +1124,26 @@ document.getElementById('confirm-offer-order').addEventListener('click', () => {
   window.open(`https://wa.me/${OFFERS_WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`, '_blank');
 });
 
+/* ===================== OFFERS COMING SOON TOGGLE ===================== */
+// لإعادة تفعيل قسم العروض بالكامل لاحقاً: غيّر القيمة التالية من true إلى false
+const OFFERS_COMING_SOON = true;
+
+function applyOffersComingSoonState() {
+  const grid = document.getElementById('offers-grid');
+  const overlay = document.getElementById('offers-coming-soon-overlay');
+  if (!grid || !overlay) return;
+  if (OFFERS_COMING_SOON) {
+    grid.classList.add('opacity-30', 'pointer-events-none', 'select-none', 'grayscale-[35%]');
+    overlay.classList.remove('hidden');
+  } else {
+    grid.classList.remove('opacity-30', 'pointer-events-none', 'select-none', 'grayscale-[35%]');
+    overlay.classList.add('hidden');
+  }
+}
+
 /* ===================== INIT ===================== */
 renderOffersGrid();
+applyOffersComingSoonState();
 renderCart();
 </script>
 <script src="site-config.js"></script>

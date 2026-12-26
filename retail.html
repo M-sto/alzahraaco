@@ -533,6 +533,12 @@ const HAIR_PRODUCTS = [
     variants:[{label:'200ml',price:295},{label:'300ml',price:380}] },
   { id:'h32', name_ar:'شامبو ساكورا الياباني (300ml)', name_en:'Japanese Sakura Shampoo 300ml', image:'sakura-shampoo-300ml.jpg', tags:['hair-care'],
     fixedPrice:380 },
+  { id:'h33', name_ar:'زيت مهابهارينج 100 مل', name_en:'Mahabhringraj Hair Oil 100ml', image:'', tags:['hair-care'],
+    fixedPrice:350 },
+  { id:'h34', name_ar:'زيت زيتون Organic بحموضة 0.8', name_en:'Organic Olive Oil 0.8% Acidity', image:'', tags:['hair-care'],
+    variants:[{label:'1 لتر',price:500},{label:'نصف لتر',price:280}] },
+  { id:'h35', name_ar:'أملا الهندي 200 مل', name_en:'Indian Amla Oil 200ml', image:'', tags:['hair-care','dabur-amla'],
+    fixedPrice:450 },
 ];
 
 const SKIN_PRODUCTS = [
@@ -646,6 +652,8 @@ const SKIN_PRODUCTS = [
     variants:[{label:'5g',price:165},{label:'10g',price:320},{label:'15g',price:430},{label:'30g',price:580},{label:'الحجم الكامل',price:1150}] },
   { id:'s55', name_ar:'سِت سنتيلا البيضاء', name_en:'Centella white Set', image:'centella_white_set.jpg', tags:['centella'],
     fixedPrice:1300 },
+  { id:'s56', name_ar:'دون رول', name_en:'Doon Roll', image:'', tags:[],
+    fixedPrice:210 },
 ];
 
 const COFFEE_PRODUCTS = [
@@ -676,7 +684,9 @@ const OFFERS_CATALOG = [
   { id:'off4', name_ar:'عرض المسام الواسعة', image:'offer4.jpg', price:605 },
   { id:'off5', name_ar:'عرض النضارة (Glass Skin)', image:'offer5.jpg', price:720 },
   { id:'off6', name_ar:'عرض الحبوب', image:'offer6.jpg', price:790 },
-  { id:'off7', name_ar:'عرض التفتيح', image:'offer7.jpg', price:750 }
+  { id:'off7', name_ar:'عرض التفتيح', image:'offer7.jpg', price:750 },
+  { id:'off9', name_ar:'عرض زيت دابر أملا (300ml) + 100ml هدية', image:'dabur-amla-gift.jpg', price:400 },
+  { id:'off10', name_ar:'عرض زيت دابر أملا (360ml) + 100ml هدية', image:'dabur-amla-gift.jpg', price:420 }
 ];
 
 const ALL_PRODUCTS = [
@@ -746,9 +756,9 @@ function productMedia(product, iconClass) {
   return `
     <div class="product-media relative h-40 rounded-2xl overflow-hidden bg-[#f9f9f9] mb-5">
       <div class="absolute inset-0 flex items-center justify-center">${icon}</div>
-      <img src="${product.image}" alt="${product.name_en}" loading="lazy"
+      ${product.image ? `<img src="${product.image}" alt="${product.name_en}" loading="lazy"
            class="absolute inset-2.5 w-[calc(100%-20px)] h-[calc(100%-20px)] object-contain"
-           onerror="this.remove()">
+           onerror="this.remove()">` : ''}
     </div>`;
 }
 

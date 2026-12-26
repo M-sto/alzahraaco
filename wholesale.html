@@ -481,7 +481,35 @@ const WHOLESALE_PRODUCTS = [
   { id:'wh19', name_ar:'مرطب نيفيا', name_en:'Nivea Moisturizer', image:'nivea-moisturizer.jpg', cat:'other',
     fixedPrice:285 },
   { id:'wh20', name_ar:'زياتة شعر', name_en:'Hair Oil Applicator (Zyata)', image:'zyata.jpg', cat:'other',
-    fixedPrice:45 }
+    fixedPrice:45 },
+
+  // ============ المنتجات والعروض المضافة للجملة ============
+  { id:'wh24', name_ar:'عرض دابر أملا 500 مل + شامبو', name_en:'Dabur Amla 500ml + Shampoo Offer', image:'offer8.jpg', cat:'dabur-amla',
+    fixedPrice:360 },
+  { id:'wh25', name_ar:'دابر أملا جولد 300 مل', name_en:'Dabur Amla Gold 300ml', image:'dabur_amla_gold.jpg', cat:'dabur-amla',
+    fixedPrice:270 },
+  { id:'wh26', name_ar:'زيت مهابهارينج', name_en:'Mahabhringraj Hair Oil', image:'', cat:'other',
+    fixedPrice:175 },
+  { id:'wh27', name_ar:'دابر أملا جولد 100 مل', name_en:'Dabur Amla Gold 100ml', image:'dabur_amla_gold.jpg', cat:'dabur-amla',
+    fixedPrice:110 },
+  { id:'wh28', name_ar:'عرض دابر أملا ياسمين 300 مل + 100 مل', name_en:'Dabur Amla Jasmine 300ml + 100ml Offer', image:'dabur-amla-jasmine-300ml.jpg', cat:'dabur-amla',
+    fixedPrice:310 },
+  { id:'wh29', name_ar:'عرض دابر أملا جولد 300 مل + 100 مل', name_en:'Dabur Amla Gold 300ml + 100ml Offer', image:'dabur_amla_gold.jpg', cat:'dabur-amla',
+    fixedPrice:310 },
+  { id:'wh30', name_ar:'باراشوت بالكرياتين 300 مل', name_en:'Parachute Advansed Keratin 300ml', image:'parachute-creatine-300ml.jpg', cat:'parachute',
+    fixedPrice:270 },
+  { id:'wh31', name_ar:'باراشوت بالكرياتين 170 مل', name_en:'Parachute Advansed Keratin 170ml', image:'parachute-creatine-300ml.jpg', cat:'parachute',
+    fixedPrice:210 },
+  { id:'wh32', name_ar:'باراشوت بالبيوتين 300 مل', name_en:'Parachute Advansed Biotin 300ml', image:'parachute-biotin-300ml.jpg', cat:'parachute',
+    fixedPrice:270 },
+  { id:'wh33', name_ar:'باراشوت بالبيوتين 170 مل', name_en:'Parachute Advansed Biotin 170ml', image:'parachute-biotin-300ml.jpg', cat:'parachute',
+    fixedPrice:210 },
+  { id:'wh34', name_ar:'فاتيكا ثوم 200 مل', name_en:'Vatika Garlic Oil 200ml', image:'vatika_garlic.jpg', cat:'vatika',
+    fixedPrice:225 },
+  { id:'wh35', name_ar:'فاتيكا روزماري 200 مل', name_en:'Vatika Rosemary Oil 200ml', image:'vatika_rosemary.jpg', cat:'vatika',
+    fixedPrice:225 },
+  { id:'wh36', name_ar:'دون', name_en:'Doon', image:'', cat:'other',
+    fixedPrice:145 }
 ];
 
 const CAT_LABELS = {
@@ -574,9 +602,9 @@ function renderWholesaleGrid() {
       <div class="product-card card-hover bg-white rounded-3xl border border-lavender-200/80 shadow-sm hover:shadow-soft p-6 flex flex-col ${visible ? '' : 'hidden-card'}" data-id="${p.id}">
         <div class="relative h-40 rounded-2xl overflow-hidden bg-[#f9f9f9] mb-5">
           <div class="absolute inset-0 flex items-center justify-center">${bottleIcon('w-16 h-16 text-lavender-400')}</div>
-          <img src="${p.image}" alt="${p.name_en}" loading="lazy"
+          ${p.image ? `<img src="${p.image}" alt="${p.name_en}" loading="lazy"
                class="absolute inset-2.5 w-[calc(100%-20px)] h-[calc(100%-20px)] object-contain"
-               onerror="this.remove()">
+               onerror="this.remove()">` : ''}
         </div>
 
         <span class="tag-pill bg-lavender-100 text-lavender-500 self-start mb-2" dir="ltr">${CAT_LABELS[p.cat] || 'جملة'}</span>
@@ -700,7 +728,7 @@ function renderCart() {
     <div class="flex gap-3 items-start border-b border-bloom-50 pb-4">
       <div class="w-16 h-16 shrink-0 rounded-xl bg-[#f9f9f9] relative overflow-hidden">
         <div class="absolute inset-0 flex items-center justify-center">${bottleIcon('w-7 h-7 text-lavender-400')}</div>
-        <img src="${findProduct(c.id) ? findProduct(c.id).image : ''}" alt="${c.name_en || c.name_ar}" class="absolute inset-1 w-[calc(100%-8px)] h-[calc(100%-8px)] object-contain" onerror="this.remove()">
+        ${(findProduct(c.id) && findProduct(c.id).image) ? `<img src="${findProduct(c.id).image}" alt="${c.name_en || c.name_ar}" class="absolute inset-1 w-[calc(100%-8px)] h-[calc(100%-8px)] object-contain" onerror="this.remove()">` : ''}
       </div>
       <div class="flex-1 min-w-0">
         <p class="font-bold text-plum-900 text-sm">${c.name_ar}</p>
