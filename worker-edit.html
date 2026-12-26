@@ -214,10 +214,10 @@
           <!-- Raw ITEM Preview / Direct Edit -->
           <div class="bg-bloom-50/70 rounded-2xl p-4 border border-bloom-100 space-y-2">
             <label for="raw-item-textarea" class="block text-xs font-bold text-plum-900">
-              النص النهائي لعمود ITEM في الشيت (يُحدّث تلقائياً أو يمكنك تعديله مباشرة):
+              النص النهائي لعمود ITEM في الشيت (للعرض فقط — يتحدث تلقائياً):
             </label>
-            <textarea id="raw-item-textarea" rows="3"
-                      class="w-full px-3.5 py-2.5 rounded-xl border border-lavender-200 focus:border-plum-900 focus:outline-none text-xs font-bold text-plum-900 bg-white"></textarea>
+            <textarea id="raw-item-textarea" rows="3" readonly
+                      class="w-full px-3.5 py-2.5 rounded-xl border border-lavender-200 text-xs font-bold text-plum-700 bg-gray-100 cursor-not-allowed select-all focus:outline-none"></textarea>
           </div>
 
           <!-- TOTAL Field -->
@@ -326,6 +326,438 @@ const SHEET_LABELS = {
   offers: 'شيت العروض',
   wholesale: 'شيت الجملة'
 };
+
+/* ===================== PRODUCT PRICE CATALOGS (FOR AUTO-TOTAL ON EXISTING ITEMS) ===================== */
+const HAIR_PRODUCTS = [
+  { id:'h1', name_ar:'ماسك كارسيل بالكولاجين', name_en:'Karseell Collagen Hair Mask', image:'karseell-mask.jpg', tags:['hair-care','karsell'],
+    variants:[{label:'50g',price:185},{label:'100g',price:370},{label:'العبوة الكاملة (500g)',price:1100}] },
+  { id:'h2', name_ar:'زيت كارسيل ماكا', name_en:'Karseell Maca Essence Oil', image:'karseell-oil.jpg', tags:['hair-care','karsell'],
+    variants:[{label:'5ml',price:180},{label:'100ml',price:320},{label:'الزجاجة الكاملة',price:1060}] },
+  { id:'h3', name_ar:'ماسك فينو الياباني', name_en:'Shiseido Fino Premium Touch Hair Mask', image:'fino-mask.jpg', tags:['hair-care','fino'],
+    variants:[{label:'50g',price:350},{label:'100g',price:590},{label:'العبوة الكاملة (230g)',price:1100}] },
+  { id:'h4', name_ar:'سيروم فينو للشعر', name_en:'Shiseido Fino Hair Serum', image:'fino-serum.jpg', tags:['hair-care','fino'],
+    variants:[{label:'5ml',price:175},{label:'10ml',price:320},{label:'الزجاجة الكاملة',price:1100}] },
+  { id:'h5', name_ar:'زيت الـ١٠٨ عشبة', name_en:'108 Herbs Hair Oil', image:'108-herbs.jpg', tags:['hair-care'],
+    variants:[{label:'50ml',price:240},{label:'100ml',price:360},{label:'الزجاجة الكاملة',price:1380}] },
+  { id:'h6', name_ar:'صابونة الأعشاب لتكثيف الشعر', name_en:'Seven Green Nature Shampoo Bar', image:'herbal-soap-bar.jpg', tags:['hair-care'],
+    fixedPrice:700 },
+  { id:'h7', name_ar:'زيت دابر أملا', name_en:'Dabur Amla Oil', image:'dabur_amla.jpg', tags:['hair-care','dabur-amla'],
+    variants:[{label:'240ml',price:295},{label:'300ml',price:380},{label:'500ml',price:495}] },
+  { id:'h8', name_ar:'زيت جوز الهند باراشوت', name_en:'Parachute Coconut Oil', image:'parachute.jpg', tags:['hair-care','parachute'],
+    variants:[{label:'200ml',price:310},{label:'500ml',price:460},{label:'1 لتر',price:620}] },
+  { id:'h9', name_ar:'زيت دابر أملا للأطفال', name_en:'Dabur Amla Kids', image:'dabur_amla_kids.jpg', tags:['hair-care','dabur-amla'],
+    fixedPrice:330 },
+  { id:'h10', name_ar:'زيت دابر أملا جولد', name_en:'Dabur Amla Gold', image:'dabur_amla_gold.jpg', tags:['hair-care','dabur-amla'],
+   variants:[{label:'300ml',price:380},{label:'100ml',price:185}] },
+  { id:'h11', name_ar:'زيت فاتيكا بالثوم', name_en:'Vatika Garlic Oil', image:'vatika_garlic.jpg', tags:['hair-care','vatika'],
+    variants:[{label:'300ml',price:380},{label:'200ml',price:295}] },
+  { id:'h12', name_ar:'زيت فاتيكا بالبصل', name_en:'Vatika Onion Oil', image:'vatika_onion.jpg', tags:['hair-care','vatika'],
+    fixedPrice:380 },
+  { id:'h13', name_ar:'زيت فاتيكا باللوز', name_en:'Vatika Almond Oil', image:'vatika_almond.jpg', tags:['hair-care','vatika'],
+    fixedPrice:380 },
+  { id:'h14', name_ar:'زيت فاتيكا بجوز الهند', name_en:'Vatika Coconut Oil', image:'vatika_coconut.jpg', tags:['hair-care','vatika'],
+    fixedPrice:380 },
+  { id:'h15', name_ar:'شامبو كيش كينج بالصبار', name_en:'Kesh King Shampoo 340ml', image:'kesh_king_340ml.jpg', tags:['hair-care','kesh-king'],
+ variants:[{label:'200ml',price:295},{label:'340ml',price:380}] },
+  { id:'h16', name_ar:'شامبو كيش كينج جولد (200ml)', name_en:'Kesh King Gold Shampoo 200ml', image:'kesh_king_gold_200ml.jpg', tags:['hair-care','kesh-king'],
+    fixedPrice:330 },
+  { id:'h17', name_ar:'زيت دابر أملا بالياسمين (300ml)', name_en:'Dabur Amla Jasmine Hair Oil 300ml', image:'dabur-amla-jasmine-300ml.jpg', tags:['hair-care','dabur-amla'],
+    fixedPrice:380 },
+  { id:'h19', name_ar:'شامبو أملا للأطفال (200ml)', name_en:'Amla Kids Shampoo 200ml', image:'amla-kids-shampoo-200ml.jpg', tags:['hair-care','dabur-amla'],
+    fixedPrice:330 },
+  { id:'h20', name_ar:'سبراي أملا للأطفال لفك تشابك الشعر (200ml)', name_en:'Amla Kids Hair Detangler Spray 200ml', image:'amla-kids-spray-200ml.jpg', tags:['hair-care','dabur-amla'],
+    fixedPrice:330 },
+  { id:'h21', name_ar:'زيت باراشوت أدفانسد بالبيوتين (300ml)', name_en:'Parachute Advansed Biotin Hair Oil 300ml', image:'parachute-biotin-300ml.jpg', tags:['hair-care','parachute'],
+   variants:[{label:'300ml',price:380},{label:'200ml',price:295}] },
+  { id:'h22', name_ar:'زيت باراشوت أدفانسد بالبصل (300ml)', name_en:'Parachute Advansed Onion Hair Oil 300ml', image:'parachute-onion-300ml.jpg', tags:['hair-care','parachute'],
+    variants:[{label:'200ml',price:295},{label:'300ml',price:380}] },
+  { id:'h23', name_ar:'زيت باراشوت أدفانسد بالصبار (150ml)', name_en:'Parachute Advansed Aloe Vera Hair Oil 150ml', image:'parachute-aloe-vera-150ml.jpg', tags:['hair-care','parachute'],
+    fixedPrice:260 },
+  { id:'h25', name_ar:'شامبو كيش كينج بينك ', name_en:'Kesh King Pink Shampoo 340ml', image:'kesh-king-pink-shampoo-340ml.jpg', tags:['hair-care','kesh-king'],
+ variants:[{label:'200ml',price:295},{label:'340ml',price:380}] },
+  { id:'h26', name_ar:'زيت فاتيكا بالروزماري', name_en:'Vatika Rosemary', image:'vatika_rosemary.jpg', tags:['hair-care','vatika'],
+    fixedPrice:390 },
+  { id:'h27', name_ar:'زيت سيسا ', name_en:'Sesa Oil 150ml', image:'sesa_oil_150ml.jpg', tags:['hair-care'],
+    variants:[{label:'100ml',price:280},{label:'200ml',price:420}] },
+  { id:'h28', name_ar:'شامبو كيش كينج بالبصل (340ml)', name_en:'Kesh King onion Shampoo 340ml', image:'Kesh_King_onion_Shampoo 340ml.jpg', tags:['hair-care','kesh-king'],
+    fixedPrice:380 },
+  { id:'h29', name_ar:'زيت باراشوت أدفانسد بالكرياتين  (300ml)', name_en:'Parachute Advansed creatine Hair Oil 300ml', image:'parachute-creatine-300ml.jpg', tags:['hair-care','parachute'],
+   variants:[{label:'300ml',price:380},{label:'200ml',price:295}] },
+  { id:'h30', name_ar:'زياتة شعر', name_en:'zyata', image:'zyata.jpg', tags:['hair-care'],
+   fixedPrice:85 },
+  { id:'h31', name_ar:'زيت باراشوت أدفانسد بالأرجان', name_en:'Parachute Advansed Argan Hair Oil', image:'parachute-argan.jpg', tags:['hair-care','parachute'],
+    variants:[{label:'200ml',price:295},{label:'300ml',price:380}] },
+  { id:'h32', name_ar:'شامبو ساكورا الياباني (300ml)', name_en:'Japanese Sakura Shampoo 300ml', image:'sakura-shampoo-300ml.jpg', tags:['hair-care'],
+    fixedPrice:380 },
+  { id:'h33', name_ar:'زيت مهابهارينج 100 مل', name_en:'Mahabhringraj Hair Oil 100ml', image:'', tags:['hair-care'],
+    fixedPrice:350 },
+  { id:'h34', name_ar:'زيت زيتون Organic بحموضة 0.8', name_en:'Organic Olive Oil 0.8% Acidity', image:'', tags:['hair-care'],
+    variants:[{label:'1 لتر',price:500},{label:'نصف لتر',price:280}] },
+  { id:'h35', name_ar:'أملا الهندي 200 مل', name_en:'Indian Amla Oil 200ml', image:'', tags:['hair-care','dabur-amla'],
+    fixedPrice:450 },
+];
+const SKIN_PRODUCTS = [
+  { id:'s1', name_ar:'غسول سنتيلا الرغوي', name_en:'SKIN1004 Madagascar Centella Ampoule Foam', image:'centella-foam.jpg', tags:['centella'],
+    variants:[{label:'5ml',price:135},{label:'10ml',price:185},{label:'15ml',price:270},{label:'الزجاجة الكاملة',price:990}] },
+  { id:'s2', name_ar:'غسول سنتيلا الزيتي', name_en:'SKIN1004 Madagascar Centella Light Cleansing Oil', image:'centella-oil-cleanser.jpg', tags:['centella'],
+    variants:[{label:'5ml',price:130},{label:'10ml',price:190},{label:'15ml',price:280},{label:'الزجاجة الكاملة',price:1280}] },
+  { id:'s3', name_ar:'غسول أنوا الرغوي', name_en:'Anua Heartleaf Gentle Facial Cleanser', image:'anua-foam.jpg', tags:['anua'],
+    variants:[{label:'5ml',price:110},{label:'10ml',price:180},{label:'15ml',price:230},{label:'الزجاجة الكاملة',price:990}] },
+  { id:'s4', name_ar:'غسول أنوا الزيتي', name_en:'Anua Heartleaf Pore Control Cleansing Oil', image:'anua-oil.jpg', tags:['anua'],
+    variants:[{label:'5ml',price:130},{label:'10ml',price:190},{label:'15ml',price:250},{label:'الزجاجة الكاملة',price:1280}] },
+  { id:'s5', name_ar:'غسول بانكسيل للحبوب', name_en:'PanOxyl Acne Creamy Wash 4% Benzoyl Peroxide', image:'panoxyl.jpg', tags:[],
+    variants:[{label:'5ml',price:140},{label:'10ml',price:170},{label:'15ml',price:230},{label:'30ml',price:360},{label:'الزجاجة الكاملة',price:1050}] },
+  { id:'s6', name_ar:'تونر تيرتير الحليب', name_en:'TIRTIR Milk Skin Toner', image:'tirtir-toner.jpg', tags:[],
+    variants:[{label:'5ml',price:160},{label:'10ml',price:285},{label:'الزجاجة الكاملة',price:1500}] },
+  { id:'s7', name_ar:'تونر الأرز الكوري', name_en:"I'm From Rice Toner", image:'rice-toner.jpg', tags:[],
+    variants:[{label:'5ml',price:145},{label:'10ml',price:200},{label:'15ml',price:290},{label:'الزجاجة الكاملة',price:1250}] },
+  { id:'s8', name_ar:'تونر نمبوزين رقم ٩', name_en:'Numbuzin No.9 NMN Bio Lifting Toner', image:'numbuzin-9-toner.jpg', tags:['numbuzin'],
+    variants:[{label:'5ml',price:160},{label:'10ml',price:320},{label:'15ml',price:450},{label:'الزجاجة الكاملة',price:1300}] },
+  { id:'s9', name_ar:'أنبول سيراميك تيرتير', name_en:'TIRTIR Ceramic Milk Ampoule', image:'tirtir-ampoule.jpg', tags:[],
+    variants:[{label:'5ml',price:340},{label:'الحجم الكامل (30ml)',price:1500}] },
+  { id:'s10', name_ar:'سيروم أكسيس واي للتصبغات', name_en:'Axis-Y Dark Spot Correcting Glow Serum', image:'axisy-serum.jpg', tags:[],
+    fixedPrice:980 },
+  { id:'s11', name_ar:'سيروم نمبوزين رقم ٥ للبشرة', name_en:'Numbuzin No.5+ Vitamin Concentrated Serum', image:'numbuzin-5.jpg', tags:['numbuzin','vitamin-c'],
+    variants:[{label:'5ml',price:310},{label:'10ml',price:585},{label:'الزجاجة الكاملة',price:1300}] },
+  { id:'s12', name_ar:'سيروم كوسركس ٦ ببتيد', name_en:'COSRX 6 Peptide Skin Booster Serum', image:'cosrx-peptide.jpg', tags:[],
+    variants:[{label:'5ml',price:140},{label:'10ml',price:280},{label:'الزجاجة الكاملة',price:1300}] },
+  { id:'s13', name_ar:'سيروم إيكوال بيري فيتامين سي', name_en:'EQQUALBERRY Vitamin C Illuminating Serum', image:'eqqualberry-vitc.jpg', tags:['vitamin-c'],
+    variants:[{label:'5ml',price:290},{label:'10ml',price:590},{label:'الحجم الكامل (30ml)',price:1300}] },
+  { id:'s14', name_ar:'سيروم الناد + الببتيد الجلاس سكين', name_en:'EQQUALBERRY Lush Blush NAD+ Peptide Serum', image:'eqqualberry-nad.jpg', tags:[],
+    variants:[{label:'5ml',price:290},{label:'10ml',price:590},{label:'الحجم الكامل (30ml)',price:1300}] },
+  { id:'s15', name_ar:'سيروم السنتيلا الذهبي', name_en:'SKIN1004 Madagascar Centella Ampoule', image:'centella-ampoule.jpg', tags:['centella'],
+    variants:[{label:'5ml',price:170},{label:'10ml',price:270},{label:'15ml',price:350},{label:'30ml',price:570},{label:'الزجاجة الكاملة',price:1250}] },
+  { id:'s16', name_ar:'سيروم السنتيلا البينك للمسام', name_en:'SKIN1004 Madagascar Centella Poremizing Pink Serum', image:'centella-pink-serum.jpg', tags:['centella'],
+    variants:[{label:'5ml',price:170},{label:'10ml',price:270},{label:'15ml',price:350},{label:'30ml',price:570},{label:'الزجاجة الكاملة',price:1250}] },
+  { id:'s17', name_ar:'سيروم سنتيلا للتفتيح', name_en:'SKIN1004 Centella Tone Brightening Capsule Ampoule', image:'centella-brightening.jpg', tags:['centella'],
+    variants:[{label:'5ml',price:170},{label:'10ml',price:270},{label:'15ml',price:350},{label:'30ml',price:570},{label:'الزجاجة الكاملة',price:1250}] },
+  { id:'s18', name_ar:'سيروم سول ١٩٨٨', name_en:'Seoul 1988 Serum', image:'seoul-1988.jpg', tags:[],
+    variants:[{label:'5ml',price:285},{label:'10ml',price:470},{label:'الزجاجة الكاملة',price:1150}] },
+  { id:'s19', name_ar:'سيروم نمبوزين ٩ الشد والتفتيح', name_en:'Numbuzin No.9 NMN Bio Lifting-Fill Serum', image:'numbuzin-9-serum.jpg', tags:['numbuzin'],
+    variants:[{label:'5ml',price:310},{label:'10ml',price:585},{label:'الزجاجة الكاملة',price:1300}] },
+  { id:'s20', name_ar:'كريم عين ريتينول صوم باي مي', name_en:'Some By Mi Retinol Intense Eye Cream', image:'somebymi-eye.jpg', tags:['eye-care'],
+    variants:[{label:'5g',price:260},{label:'10g',price:385},{label:'الأنبوبة الكاملة',price:1050}] },
+  { id:'s21', name_ar:'كريم ماري آند مي للهالات', name_en:'Mary & May Tranexamic Acid + Glutathione Eye Cream', image:'marymay-eye.jpg', tags:['eye-care'],
+    variants:[{label:'5g',price:230},{label:'10g',price:330},{label:'حجم صغير (12g)',price:350},{label:'الأنبوبة الكاملة',price:900}] },
+  { id:'s22', name_ar:'كريم الحلزون كوسركس', name_en:'COSRX Advanced Snail 92 All In One Cream', image:'cosrx-snail-cream.jpg', tags:[],
+    variants:[{label:'5g',price:150},{label:'10g',price:285},{label:'العبوة الكاملة',price:1100}] },
+  { id:'s23', name_ar:'ماسك ميديكوب الأزرق', name_en:'Medicube Zero Pore Blackhead Clay Mask', image:'medicube-blue-mask.jpg', tags:['medicube'],
+    variants:[{label:'5g',price:175},{label:'10g',price:310},{label:'العبوة الكاملة',price:1200}] },
+  { id:'s24', name_ar:'كريم كولاجين جيل ميديكوب', name_en:'Medicube Collagen Jelly Cream', image:'medicube-collagen.jpg', tags:['medicube'],
+    variants:[{label:'5g',price:160},{label:'10g',price:250},{label:'الحجم الكامل (50g)',price:1050}] },
+  { id:'s25', name_ar:'كريم ٣٤٥ الكوري للترميم', name_en:'Dr. Althea 345 Relief Cream', image:'dr-althea-345.jpg', tags:[],
+    variants:[{label:'5g',price:225},{label:'10g',price:360},{label:'الأنبوبة الكاملة',price:1200}] },
+  { id:'s26', name_ar:'مرطب بيوريتو', name_en:'Purito Dermide Cica Barrier Sleeping Pack', image:'purito-cream.jpg', tags:[],
+    variants:[{label:'5g',price:175},{label:'10g',price:300},{label:'الأنبوبة الكاملة',price:1200}] },
+  { id:'s27', name_ar:'Numbuzin + 9 ', name_en:'Secret Black Ciden / Eye Filler Gel', image:'eye-filler.jpg', tags:['eye-care'],
+    fixedPrice:1200 },
+  { id:'s28', name_ar:'سيروم سنتيلا سيكا', name_en:'Centella Serum Cica', image:'centella_serum_cica.jpg', tags:['centella'],
+    variants:[{label:'5ml',price:170},{label:'10ml',price:270},{label:'الحجم الكامل',price:1250}] },
+  { id:'s29', name_ar:'واقي شمس سنتيلا', name_en:'Centella Sun Block', image:'centella_sunblock.jpg', tags:['centella'],
+    variants:[{label:'5gm',price:195},{label:'10gm',price:320},{label:'الحجم الكامل',price:1050}] },
+  { id:'s30', name_ar:'سيروم سنتيلا الأخضر', name_en:'Centella Serum Green', image:'centella_serum_green.jpg', tags:['centella'],
+    variants:[{label:'5ml',price:170},{label:'10ml',price:270},{label:'الحجم الكامل',price:1250}] },
+  { id:'s31', name_ar:'كريم سنتيلا الملطف', name_en:'Centella Smoothing Cream', image:'centella_smoothing_cream.jpg', tags:['centella'],
+    variants:[{label:'5gm',price:190},{label:'10gm',price:340},{label:'الحجم الكامل',price:1050}] },
+  { id:'s32', name_ar:'كريم سنتيلا للتفتيح', name_en:'Centella Whitening Cream', image:'centella_whitening_cream.jpg', tags:['centella'],
+    variants:[{label:'5gm',price:190},{label:'10gm',price:340},{label:'الحجم الكامل',price:1050}] },
+  { id:'s33', name_ar:'كريم سنتيلا لتنقية المسام', name_en:'Centella Poremizing Cream', image:'centella_poremizing_cream.jpg', tags:['centella'],
+    variants:[{label:'5gm',price:190},{label:'10gm',price:340},{label:'الحجم الكامل',price:1050}] },
+  { id:'s34', name_ar:'غسول كوزريكس', name_en:'Salicylic Acid', image:'salicylic_acid.jpg', tags:[],
+    variants:[{label:'5ml',price:140},{label:'10ml',price:180},{label:'15ml',price:230},{label:'30ml',price:350},{label:'الحجم الكامل',price:1050}] },
+  { id:'s35', name_ar:'ماسك ميديكوب بالكولاجين', name_en:'Medicube Collagen Mask', image:'medicube_collagen_mask.jpg', tags:['medicube'],
+    variants:[{label:'5gm',price:170},{label:'10gm',price:310},{label:'الحجم الكامل',price:1200}] },
+  { id:'s36', name_ar:'سيروم ذا أورديناري', name_en:'The Ordinary', image:'the_ordinary.jpg', tags:[],
+    variants:[{label:'15ml',price:175},{label:'30ml',price:280},{label:'الحجم الكامل',price:1350}] },
+  { id:'s37', name_ar:'كريم / مست ٣٤٥ ريليف', name_en:'345 Relief Cream / Mist', image:'cream_345.jpg', tags:[],
+    variants:[{label:'5gm',price:190},{label:'19gm',price:300},{label:'الحجم الكامل',price:1250}] },
+  { id:'s38', name_ar:'سيروم فيتامين سي دكتور ألثيا', name_en:'Dr.Althea Vitamin C', image:'dr_althea_vit_c.jpg', tags:['vitamin-c'],
+    variants:[{label:'5ml',price:295},{label:'10ml',price:585},{label:'الحجم الكامل',price:1300}] },
+  { id:'s39', name_ar:'سيروم إليزافيكا ٩٧٪', name_en:'Elizavecca 97% Serum', image:'elizavecca_97.jpg', tags:[],
+    variants:[{label:'5ml',price:185},{label:'10ml',price:310},{label:'الحجم الكامل',price:850}] },
+  { id:'s40', name_ar:'مقشر ميديكوب', name_en:'Medicube Exfoliator / Peeling', image:'medicube_peeling.jpg', tags:['medicube'],
+    variants:[{label:'5ml',price:165},{label:'10ml',price:280},{label:'الحجم الكامل',price:1360}] },
+  { id:'s41', name_ar:'أنوا الأخضر', name_en:'Green Anua', image:'green_anua.jpg', tags:['anua'],
+    variants:[{label:'5ml',price:275},{label:'10ml',price:520},{label:'الحجم الكامل',price:1250}] },
+  { id:'s42', name_ar:'أنوا الأحمر', name_en:'Red Anua', image:'red_anua.jpg', tags:['anua'],
+    variants:[{label:'5ml',price:275},{label:'10ml',price:520},{label:'الحجم الكامل',price:1250}] },
+  { id:'s43', name_ar:'عطر بربري هير', name_en:'Burberry Her Perfume', image:'burberry_her.jpg', tags:['parfum'],
+    variants:[{label:'5ml',price:145},{label:'10ml',price:300},{label:'الحجم الكامل',price:1500}] },
+  { id:'s44', name_ar:'عطر ميس جري', name_en:'Miss Gris Perfume', image:'miss_gris.jpg', tags:['parfum'],
+    variants:[{label:'5ml',price:270},{label:'10ml',price:480},{label:'الحجم الكامل',price:3200}] },
+  { id:'s45', name_ar:'عطر جوديس بربري', name_en:'Goddess Burberry Perfume', image:'goddess_burberry.jpg', tags:['parfum'],
+    variants:[{label:'5ml',price:145},{label:'10ml',price:300},{label:'الحجم الكامل',price:1500}] },
+  { id:'s46', name_ar:'عطر أساف أروجيت بينك', name_en:'Assaf Arrogate Pink Perfume', image:'assaf_arrogate_pink.jpg', tags:['parfum'],
+    variants:[{label:'5ml',price:145},{label:'10ml',price:270},{label:'الحجم الكامل',price:2800}] },
+  { id:'s47', name_ar:'سِت سنتيلا الوردي', name_en:'Centella Pink Set', image:'centella_pink_set.jpg', tags:['centella'],
+    fixedPrice:1400 },
+  { id:'s48', name_ar:'سِت سنتيلا البني', name_en:'Centella Brown Set', image:'centella_brown_set.jpg', tags:['centella'],
+    fixedPrice:1400 },
+  { id:'s49', name_ar:'سِت سنتيلا للتنظيف المزدوج', name_en:'Centella Double Cleansing Set', image:'centella_double_cleansing.jpg', tags:['centella'],
+    fixedPrice:1600 },
+  { id:'s50', name_ar:'فيتامين سي أرينسيا', name_en:'Arencia Vitamin C', image:'arencia_vit_c.jpg', tags:['vitamin-c'],
+    fixedPrice:1100 },
+  { id:'s51', name_ar:'صابون كوجي سان', name_en:'Kojie San Soap', image:'kojie_san.jpg', tags:[],
+    fixedPrice:250 },
+  { id:'s52', name_ar:'ريتينال شوت', name_en:'Retinal Shot', image:'retinal_shot.jpg', tags:[],
+    fixedPrice:980 },
+  { id:'s53', name_ar:'سيروم العين الفيجن بالكولاجين', name_en:'Vegan Collagen Eye Serum', image:'vegan_collagen_eye_serum.jpg', tags:['eye-care'],
+    fixedPrice:950 },
+  { id:'s54', name_ar:'لوشن كوسركس المرطب', name_en:'COSRX Moisturizing Lotion', image:'cosrx_moisturizing_lotion.jpg', tags:[],
+    variants:[{label:'5g',price:165},{label:'10g',price:320},{label:'15g',price:430},{label:'30g',price:580},{label:'الحجم الكامل',price:1150}] },
+  { id:'s55', name_ar:'سِت سنتيلا البيضاء', name_en:'Centella white Set', image:'centella_white_set.jpg', tags:['centella'],
+    fixedPrice:1300 },
+  { id:'s56', name_ar:'دون رول', name_en:'Doon Roll', image:'', tags:[],
+    fixedPrice:210 },
+];
+const COFFEE_PRODUCTS = [
+  { id:'c1', name_ar:'بن العميد تركي', name_en:'Al Ameed Turkish Coffee', image:'al_ameed_turkish.jpg', tags:['coffee'],
+    variants:[
+      {label:'بن وسط محوج',price:485},
+      {label:'بن ساده',price:485},
+      {label:'بن ساده فاتح',price:485},
+      {label:'ساده وسط',price:485},
+      {label:'بن محوج',price:485},
+      {label:'بن محوج فاتح',price:485},
+    ] },
+  { id:'c2', name_ar:'بن العميد فرنسي', name_en:'Al Ameed French Coffee', image:'al_ameed_french.jpg', tags:['coffee'],
+    variants:[
+      {label:'فرنسي حليب',price:530},
+      {label:'فرنسي جوز هند',price:530},
+      {label:'فرنسي بندق',price:530},
+      {label:'فرنسي شكلاته',price:530},
+    ] },
+];
+const OFFERS_PRODUCTS = [
+  // ============ عروض الشعر ============
+  {
+    id: 'off1',
+    badge: 'عروض الشعر + توكة ستان هدية',
+    name_ar: 'عرض التغذية والتساقط',
+    name_en: 'Hair Nourishment & Anti-Hair Loss Offer',
+    details: 'شامبو كيش كينج (340ml) + زيت دابر أملا (240ml) + زيت باراشوت أدفانسد بالبصل (200ml) + توكة ستان هدية',
+    image: 'offer1.jpg',
+    oldPrice: 970,
+    price: 840
+  },
+  {
+    id: 'off2',
+    badge: 'عروض الشعر + زياتة هدية',
+    name_ar: 'عرض هيشان وتقصف وترطيب',
+    name_en: 'Anti-Frizz & Moisture Offer',
+    details: 'شامبو كيش كينج بينك (340ml) + زيت باراشوت أدفانسد 300ml (متاح بالبيوتين أو بالكيراتين) + زيت فاتيكا باللوز + زياتة هدية',
+    image: 'offer2.jpg',
+    oldPrice: 1150,
+    price: 950
+  },
+  {
+    id: 'off3',
+    badge: 'عروض الشعر',
+    name_ar: 'عرض إنبات وتغذية',
+    name_en: 'Hair Growth & Nourishment Offer',
+    details: 'زيت الـ ١٠٨ عشبة (50ml) + شامبو كيش كينج (200ml) + زيت دابر أملا جولد (100ml)',
+    image: 'offer3.jpg',
+    oldPrice: 720,
+    price: 550
+  },
+  {
+    id: 'off8',
+    badge: 'عروض الشعر + شامبو هدية',
+    name_ar: 'عرض زيت دابر أملا (500ml) + شامبو هدية',
+    name_en: 'Dabur Amla Oil 500ml + Free Shampoo Offer',
+    details: 'زيت دابر أملا الحجم الكبير (500ml) + شامبو هدية',
+    image: 'offer8.jpg',
+    oldPrice: 530,
+    price: 450
+  },
+
+  // ============ عروض البشرة (شحن مجاني) ============
+  {
+    id: 'off4',
+    badge: 'عروض البشرة — شحن مجاني',
+    name_ar: 'عرض المسام الواسعة',
+    name_en: 'Pore Care Korean Routine',
+    details: 'غسول كوزريكس بالساليسيليك أسيد (5ml) + سيروم أنوا الأحمر (5ml) + كريم سنتيلا لتنقية المسام (5gm) — شامل شحن مجاني',
+    image: 'offer4.jpg',
+    oldPrice: 605,
+    price: 605
+  },
+  {
+    id: 'off5',
+    badge: 'عروض البشرة — شحن مجاني',
+    name_ar: 'عرض النضارة (Glass Skin)',
+    name_en: 'Glass Skin Glow Routine',
+    details: 'غسول سنتيلا الرغوي (5ml) + تونر الأرز الكوري (5ml) + سيروم سنتيلا للتفتيح (10ml) + ماسك ميديكوب بالكولاجين (5gm) — شامل شحن مجاني',
+    image: 'offer5.jpg',
+    oldPrice: 720,
+    price: 720
+  },
+  {
+    id: 'off6',
+    badge: 'عروض البشرة — شحن مجاني',
+    name_ar: 'عرض الحبوب',
+    name_en: 'Acne & Soothing Routine',
+    details: 'غسول بانكسيل للحبوب 4% (10ml) + سيروم أنوا الأخضر (5ml) + سيروم سنتيلا الأخضر (5ml) + مرطب بيوريتو (5ml) — شامل شحن مجاني',
+    image: 'offer6.jpg',
+    oldPrice: 790,
+    price: 790
+  },
+  {
+    id: 'off7',
+    badge: 'عروض البشرة — شحن مجاني',
+    name_ar: 'عرض التفتيح',
+    name_en: 'Brightening & Dark Spots Routine',
+    details: 'صابون كوجي سان + سيروم نمبوزين رقم 5 للبشرة (5ml) + كريم سنتيلا للتفتيح (5gm) — شامل شحن مجاني',
+    image: 'offer7.jpg',
+    oldPrice: 750,
+    price: 750
+  },
+  {
+    id: 'off9',
+    badge: 'عروض الشعر + 100ml هدية',
+    name_ar: 'عرض زيت دابر أملا (300ml) + 100ml هدية',
+    name_en: 'Dabur Amla Oil 300ml + 100ml Free',
+    details: 'زيت دابر أملا الأصلي حجم 300ml + عبوة 100ml هدية مجانية',
+    image: 'dabur-amla-gift.jpg',
+    oldPrice: 460,
+    price: 400
+  },
+  {
+    id: 'off10',
+    badge: 'عروض الشعر + 100ml هدية',
+    name_ar: 'عرض زيت دابر أملا (360ml) + 100ml هدية',
+    name_en: 'Dabur Amla Oil 360ml + 100ml Free',
+    details: 'زيت دابر أملا الأصلي حجم 360ml + عبوة 100ml هدية مجانية',
+    image: 'dabur-amla-gift.jpg',
+    oldPrice: 500,
+    price: 420
+  }
+];
+const WHOLESALE_PRODUCTS = [
+  // ============ زيوت وأعشاب ============
+  { id:'wh1', name_ar:'زيت الـ١٠٨ عشبة (500ml)', name_en:'108 Herbs Hair Oil 500ml', image:'108-herbs.jpg', cat:'other',
+    fixedPrice:1050 },
+  { id:'wh2', name_ar:'زيت سيسا', name_en:'Sesa Hair Oil', image:'sesa_oil_150ml.jpg', cat:'other',
+    variants:[{label:'100ml',price:195},{label:'200ml',price:295}] },
+
+  // ============ دابر أملا ============
+  { id:'wh3', name_ar:'زيت دابر أملا', name_en:'Dabur Amla Oil', image:'dabur_amla.jpg', cat:'dabur-amla',
+    variants:[{label:'240ml',price:225},{label:'300ml',price:280},{label:'500ml',price:330}] },
+  { id:'wh4', name_ar:'زيت دابر أملا بالياسمين (300ml)', name_en:'Dabur Amla Jasmine Hair Oil 300ml', image:'dabur-amla-jasmine-300ml.jpg', cat:'dabur-amla',
+    fixedPrice:275 },
+  { id:'wh5', name_ar:'زيت دابر أملا للأطفال (أملا كيدز)', name_en:'Dabur Amla Kids Oil', image:'dabur_amla_kids.jpg', cat:'dabur-amla',
+    fixedPrice:255 },
+  { id:'wh6', name_ar:'شامبو أملا كيدز (200ml)', name_en:'Amla Kids Shampoo 200ml', image:'amla-kids-shampoo-200ml.jpg', cat:'dabur-amla',
+    fixedPrice:235 },
+  { id:'wh23', name_ar:'عرض زيت دابر أملا + 100ml هدية', name_en:'Dabur Amla Oil + 100ml Free Gift', image:'dabur-amla-gift.jpg', cat:'dabur-amla',
+    variants:[{label:'300ml + 100ml هدية',price:310},{label:'360ml + 100ml هدية',price:330}] },
+
+  // ============ باراشوت ============
+  { id:'wh7', name_ar:'زيت جوز الهند باراشوت', name_en:'Parachute Coconut Oil', image:'parachute.jpg', cat:'parachute',
+    variants:[{label:'200ml',price:210},{label:'500ml',price:285},{label:'1 لتر',price:460}] },
+  { id:'wh8', name_ar:'زيت باراشوت أدفانسد بالبصل', name_en:'Parachute Advansed Onion Hair Oil', image:'parachute-onion-300ml.jpg', cat:'parachute',
+    variants:[{label:'200ml',price:215},{label:'300ml',price:260}] },
+  { id:'wh9', name_ar:'زيت باراشوت أدفانسد بالصبار', name_en:'Parachute Advansed Aloe Vera Hair Oil', image:'parachute-aloe-vera-150ml.jpg', cat:'parachute',
+    fixedPrice:210 },
+  { id:'wh22', name_ar:'زيت باراشوت أدفانسد بالأرجان', name_en:'Parachute Advansed Argan Hair Oil', image:'parachute-argan.jpg', cat:'parachute',
+    variants:[{label:'200ml',price:215},{label:'300ml',price:260}] },
+
+  // ============ كيش كينج ============
+  { id:'wh10', name_ar:'شامبو كيش كينج بالصبار', name_en:'Kesh King Shampoo', image:'kesh_king_340ml.jpg', cat:'kesh-king',
+    variants:[{label:'200ml',price:195},{label:'340ml',price:265}] },
+  { id:'wh11', name_ar:'شامبو كيش كينج بينك', name_en:'Kesh King Pink Shampoo', image:'kesh-king-pink-shampoo-340ml.jpg', cat:'kesh-king',
+    variants:[{label:'200ml',price:195},{label:'340ml',price:265}] },
+  { id:'wh12', name_ar:'شامبو كيش كينج بالبصل (340ml)', name_en:'Kesh King Onion Shampoo 340ml', image:'Kesh_King_onion_Shampoo 340ml.jpg', cat:'kesh-king',
+    fixedPrice:265 },
+  { id:'wh21', name_ar:'شامبو ساكورا الياباني (300ml)', name_en:'Japanese Sakura Shampoo 300ml', image:'sakura-shampoo-300ml.jpg', cat:'other',
+    fixedPrice:300 },
+
+  // ============ فاتيكا (300ml) ============
+  { id:'wh13', name_ar:'زيت فاتيكا بالثوم (300ml)', name_en:'Vatika Garlic Oil 300ml', image:'vatika_garlic.jpg', cat:'vatika',
+    fixedPrice:280 },
+  { id:'wh14', name_ar:'زيت فاتيكا بالبصل (300ml)', name_en:'Vatika Onion Oil 300ml', image:'vatika_onion.jpg', cat:'vatika',
+    fixedPrice:280 },
+  { id:'wh15', name_ar:'زيت فاتيكا باللوز (300ml)', name_en:'Vatika Almond Oil 300ml', image:'vatika_almond.jpg', cat:'vatika',
+    fixedPrice:280 },
+  { id:'wh16', name_ar:'زيت فاتيكا بجوز الهند (300ml)', name_en:'Vatika Coconut Oil 300ml', image:'vatika_coconut.jpg', cat:'vatika',
+    fixedPrice:280 },
+  { id:'wh17', name_ar:'زيت فاتيكا بالروزماري (300ml)', name_en:'Vatika Rosemary Oil 300ml', image:'vatika_rosemary.jpg', cat:'vatika',
+    fixedPrice:280 },
+
+  // ============ العناية والترطيب ============
+  { id:'wh18', name_ar:'تونيك فازلين للشعر', name_en:'Vaseline Hair Tonic', image:'vaseline-hair-tonic.jpg', cat:'other',
+    fixedPrice:255 },
+  { id:'wh19', name_ar:'مرطب نيفيا', name_en:'Nivea Moisturizer', image:'nivea-moisturizer.jpg', cat:'other',
+    fixedPrice:285 },
+  { id:'wh20', name_ar:'زياتة شعر', name_en:'Hair Oil Applicator (Zyata)', image:'zyata.jpg', cat:'other',
+    fixedPrice:45 },
+
+  // ============ المنتجات والعروض المضافة للجملة ============
+  { id:'wh24', name_ar:'عرض دابر أملا 500 مل + شامبو', name_en:'Dabur Amla 500ml + Shampoo Offer', image:'offer8.jpg', cat:'dabur-amla',
+    fixedPrice:360 },
+  { id:'wh25', name_ar:'دابر أملا جولد 300 مل', name_en:'Dabur Amla Gold 300ml', image:'dabur_amla_gold.jpg', cat:'dabur-amla',
+    fixedPrice:270 },
+  { id:'wh26', name_ar:'زيت مهابهارينج', name_en:'Mahabhringraj Hair Oil', image:'', cat:'other',
+    fixedPrice:175 },
+  { id:'wh27', name_ar:'دابر أملا جولد 100 مل', name_en:'Dabur Amla Gold 100ml', image:'dabur_amla_gold.jpg', cat:'dabur-amla',
+    fixedPrice:110 },
+  { id:'wh28', name_ar:'عرض دابر أملا ياسمين 300 مل + 100 مل', name_en:'Dabur Amla Jasmine 300ml + 100ml Offer', image:'dabur-amla-jasmine-300ml.jpg', cat:'dabur-amla',
+    fixedPrice:310 },
+  { id:'wh29', name_ar:'عرض دابر أملا جولد 300 مل + 100 مل', name_en:'Dabur Amla Gold 300ml + 100ml Offer', image:'dabur_amla_gold.jpg', cat:'dabur-amla',
+    fixedPrice:310 },
+  { id:'wh30', name_ar:'باراشوت بالكرياتين 300 مل', name_en:'Parachute Advansed Keratin 300ml', image:'parachute-creatine-300ml.jpg', cat:'parachute',
+    fixedPrice:270 },
+  { id:'wh31', name_ar:'باراشوت بالكرياتين 170 مل', name_en:'Parachute Advansed Keratin 170ml', image:'parachute-creatine-300ml.jpg', cat:'parachute',
+    fixedPrice:210 },
+  { id:'wh32', name_ar:'باراشوت بالبيوتين 300 مل', name_en:'Parachute Advansed Biotin 300ml', image:'parachute-biotin-300ml.jpg', cat:'parachute',
+    fixedPrice:270 },
+  { id:'wh33', name_ar:'باراشوت بالبيوتين 170 مل', name_en:'Parachute Advansed Biotin 170ml', image:'parachute-biotin-300ml.jpg', cat:'parachute',
+    fixedPrice:210 },
+  { id:'wh34', name_ar:'فاتيكا ثوم 200 مل', name_en:'Vatika Garlic Oil 200ml', image:'vatika_garlic.jpg', cat:'vatika',
+    fixedPrice:225 },
+  { id:'wh35', name_ar:'فاتيكا روزماري 200 مل', name_en:'Vatika Rosemary Oil 200ml', image:'vatika_rosemary.jpg', cat:'vatika',
+    fixedPrice:225 },
+  { id:'wh36', name_ar:'دون', name_en:'Doon', image:'', cat:'other',
+    fixedPrice:145 }
+];
+const RETAIL_ALL_PRODUCTS = [...HAIR_PRODUCTS, ...SKIN_PRODUCTS, ...COFFEE_PRODUCTS];
+
+function lookupUnitPrice(rawName, sheetKey) {
+  const str = String(rawName || '').trim();
+  if (!str) return null;
+
+  let itemName = str;
+  let itemSize = null;
+  const colonIdx = str.indexOf(':');
+  if (colonIdx !== -1) {
+    itemName = str.slice(0, colonIdx).trim();
+    itemSize = str.slice(colonIdx + 1).trim();
+  }
+
+  const findInList = (list) => {
+    const p = list.find(x => x.name_ar && x.name_ar.trim() === itemName);
+    if (!p) return null;
+    if (p.fixedPrice !== undefined) return Number(p.fixedPrice);
+    if (p.price !== undefined) return Number(p.price);
+    if (p.variants && p.variants.length > 0) {
+      if (itemSize) {
+        const v = p.variants.find(vv => vv.label.trim() === itemSize);
+        if (v) return Number(v.price);
+      }
+      return Number(p.variants[0].price);
+    }
+    return null;
+  };
+
+  if (sheetKey === 'wholesale') {
+    return findInList(WHOLESALE_PRODUCTS);
+  }
+  // For retail or offers: check offers first then retail
+  const fromOffers = findInList(OFFERS_PRODUCTS);
+  if (fromOffers !== null) return fromOffers;
+  return findInList(RETAIL_ALL_PRODUCTS);
+}
+
 
 const SESSION_KEY = 'alzahraa_worker_session_token';
 let currentOrder = null;
@@ -446,16 +878,18 @@ tabBtnItems.addEventListener('click', () => switchTab('items'));
 tabBtnCustomer.addEventListener('click', () => switchTab('customer'));
 
 /* ===================== PARSE & RENDER ITEMS ===================== */
-function parseItemsString(str) {
+function parseItemsString(str, sheetKey) {
   const raw = String(str || '').trim();
   if (!raw) return [];
   const tokens = raw.split(/\)\s*,\s*\(/).map(s => s.replace(/^\(/, '').replace(/\)$/, '').trim()).filter(Boolean);
   return tokens.map(tok => {
     const m = tok.match(/^(.*)\s*[×xX]\s*(\d+)$/);
     if (m) {
-      return { name: m[1].trim(), qty: parseInt(m[2], 10) || 1, unitPrice: null };
+      const name = m[1].trim();
+      const qty = parseInt(m[2], 10) || 1;
+      return { name, qty, unitPrice: lookupUnitPrice(name, sheetKey) };
     }
-    return { name: tok, qty: 1, unitPrice: null };
+    return { name: tok, qty: 1, unitPrice: lookupUnitPrice(tok, sheetKey) };
   });
 }
 
@@ -483,10 +917,11 @@ function renderItemsEditor() {
       <input type="text" data-idx="${idx}" value="${it.name.replace(/"/g, '&quot;')}" placeholder="اسم المنتج والحجم / التفاصيل"
              class="item-name-input flex-1 px-3.5 py-2 rounded-xl border border-bloom-100 focus:border-plum-900 focus:outline-none text-xs font-bold text-plum-900">
       <div class="flex flex-wrap items-center justify-between sm:justify-end gap-2">
-        <div class="flex items-center gap-1.5">
-          <span class="text-[11px] font-bold text-plum-500">الكمية:</span>
+        <div class="flex items-center gap-1 border border-lavender-200 rounded-xl p-1 bg-bloom-50/40">
+          <button type="button" data-idx="${idx}" data-delta="1" class="qty-step-btn w-7 h-7 rounded-lg bg-white hover:bg-lavender-100 text-plum-900 font-black text-sm shadow-sm">+</button>
           <input type="number" min="1" data-idx="${idx}" value="${it.qty}"
-                 class="item-qty-input w-16 px-2.5 py-2 rounded-xl border border-bloom-100 focus:border-plum-900 focus:outline-none text-xs font-black text-center text-plum-900">
+                 class="item-qty-input w-12 py-1 bg-transparent focus:outline-none text-xs font-black text-center text-plum-900">
+          <button type="button" data-idx="${idx}" data-delta="-1" class="qty-step-btn w-7 h-7 rounded-lg bg-white hover:bg-lavender-100 text-plum-900 font-black text-sm shadow-sm">−</button>
         </div>
         ${it.unitPrice !== null ? `
           <span class="px-2.5 py-1.5 rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-200 text-[11px] font-bold">
@@ -502,24 +937,37 @@ function renderItemsEditor() {
 
   container.querySelectorAll('.item-name-input').forEach(inp => {
     inp.addEventListener('input', () => {
-      parsedItems[parseInt(inp.dataset.idx, 10)].name = inp.value;
+      const idx = parseInt(inp.dataset.idx, 10);
+      parsedItems[idx].name = inp.value;
+      const lookedUp = lookupUnitPrice(inp.value, currentSheetKey);
+      if (lookedUp !== null) parsedItems[idx].unitPrice = lookedUp;
       syncRawTextarea();
+    });
+  });
+
+  function updateItemQty(idx, newQty) {
+    const oldQty = parsedItems[idx].qty;
+    const clamped = Math.max(1, parseInt(newQty, 10) || 1);
+    if (clamped === oldQty) return;
+    parsedItems[idx].qty = clamped;
+    if (parsedItems[idx].unitPrice !== null) {
+      adjustTotalBy((clamped - oldQty) * parsedItems[idx].unitPrice);
+    }
+    renderItemsEditor();
+  }
+
+  container.querySelectorAll('.qty-step-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const idx = parseInt(btn.dataset.idx, 10);
+      const delta = parseInt(btn.dataset.delta, 10);
+      updateItemQty(idx, parsedItems[idx].qty + delta);
     });
   });
 
   container.querySelectorAll('.item-qty-input').forEach(inp => {
     inp.addEventListener('change', () => {
       const idx = parseInt(inp.dataset.idx, 10);
-      const oldQty = parsedItems[idx].qty;
-      const newQty = Math.max(1, parseInt(inp.value, 10) || 1);
-      inp.value = newQty;
-      parsedItems[idx].qty = newQty;
-      if (parsedItems[idx].unitPrice !== null) {
-        adjustTotalBy((newQty - oldQty) * parsedItems[idx].unitPrice);
-        renderItemsEditor();
-      } else {
-        syncRawTextarea();
-      }
+      updateItemQty(idx, inp.value);
     });
   });
 
@@ -720,7 +1168,7 @@ document.getElementById('fetch-btn').addEventListener('click', async () => {
       document.getElementById('ro-date').textContent = foundData.date || '—';
 
       // Populate Tab 1 (ITEM & TOTAL)
-      parsedItems = parseItemsString(foundData.items);
+      parsedItems = parseItemsString(foundData.items, foundSheet);
       renderItemsEditor();
       document.getElementById('raw-item-textarea').value = foundData.items || '';
       document.getElementById('edit-total-input').value = foundData.total !== undefined ? foundData.total : '';
