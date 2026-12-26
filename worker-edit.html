@@ -224,10 +224,10 @@
           <div class="grid sm:grid-cols-2 gap-4 items-end">
             <div>
               <label for="edit-total-input" class="block text-xs font-bold text-plum-900 mb-1.5">
-                إجمالي سعر الأوردر (TOTAL) — بالجنيه المصري:
+                إجمالي سعر الأوردر (TOTAL) — يتحدث تلقائياً (غير قابل للتعديل اليدوي):
               </label>
-              <input id="edit-total-input" type="number" min="0" step="any"
-                     class="w-full px-4 py-3 rounded-xl border border-lavender-300 focus:border-plum-900 focus:outline-none text-base font-black text-plum-900 bg-white">
+              <input id="edit-total-input" type="number" min="0" step="any" readonly
+                     class="w-full px-4 py-3 rounded-xl border border-lavender-200 text-base font-black text-plum-900 bg-gray-100 cursor-not-allowed focus:outline-none">
             </div>
             <button id="save-items-btn" type="button" class="w-full brand-gradient-btn text-white font-bold py-3.5 px-6 rounded-full shadow-soft text-sm">
               حفظ تعديلات تفاصيل الأوردر في الشيت
@@ -878,11 +878,11 @@ tabBtnItems.addEventListener('click', () => switchTab('items'));
 tabBtnCustomer.addEventListener('click', () => switchTab('customer'));
 
 /* ===================== PARSE & RENDER ITEMS ===================== */
-function parseItemsString(str, sheetKey) {
+function parseItemsString(str, sheetKey, sheetTotal) {
   const raw = String(str || '').trim();
   if (!raw) return [];
   const tokens = raw.split(/\)\s*,\s*\(/).map(s => s.replace(/^\(/, '').replace(/\)$/, '').trim()).filter(Boolean);
-  return tokens.map(tok => {
+  const list = tokens.map(tok => {
     const m = tok.match(/^(.*)\s*[×xX]\s*(\d+)$/);
     if (m) {
       const name = m[1].trim();
@@ -891,6 +891,18 @@ function parseItemsString(str, sheetKey) {
     }
     return { name: tok, qty: 1, unitPrice: lookupUnitPrice(tok, sheetKey) };
   });
+
+  // إذا كان هناك منتج قديم واحد فقط غير مسعر في الكتالوج، نحسب سعره تلقائياً من فرق التوتال
+  const unknownItems = list.filter(it => it.unitPrice === null);
+  const numTotal = parseFloat(sheetTotal);
+  if (unknownItems.length === 1 && !isNaN(numTotal) && numTotal > 0) {
+    const knownSum = list.reduce((s, it) => s + (it.unitPrice !== null ? it.unitPrice * it.qty : 0), 0);
+    const remaining = numTotal - knownSum;
+    if (remaining > 0) {
+      unknownItems[0].unitPrice = Math.round((remaining / unknownItems[0].qty) * 100) / 100;
+    }
+  }
+  return list;
 }
 
 function serializeItemsList() {
@@ -924,10 +936,18 @@ function renderItemsEditor() {
           <button type="button" data-idx="${idx}" data-delta="-1" class="qty-step-btn w-7 h-7 rounded-lg bg-white hover:bg-lavender-100 text-plum-900 font-black text-sm shadow-sm">−</button>
         </div>
         ${it.unitPrice !== null ? `
-          <span class="px-2.5 py-1.5 rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-200 text-[11px] font-bold">
-            ${it.unitPrice * it.qty} ج.م
-          </span>
-        ` : ''}
+          <div class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-emerald-50 text-emerald-800 border border-emerald-200 text-[11px] font-bold">
+            <span class="text-emerald-600">القطعة: ${it.unitPrice} ج.م</span>
+            <span class="text-emerald-300">|</span>
+            <span>الإجمالي: ${Math.round(it.unitPrice * it.qty * 100) / 100} ج.م</span>
+          </div>
+        ` : `
+          <div class="flex items-center gap-1">
+            <span class="text-[11px] font-bold text-amber-700">سعر القطعة:</span>
+            <input type="number" min="0" step="any" data-idx="${idx}" placeholder="السعر"
+                   class="item-unit-price-input w-20 px-2 py-1.5 rounded-xl border border-amber-300 bg-amber-50 focus:border-plum-900 focus:outline-none text-xs font-black text-center text-plum-900">
+          </div>
+        `}
         <button type="button" data-idx="${idx}" class="delete-item-btn px-3 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-bold transition-colors">
           حذف
         </button>
@@ -968,6 +988,17 @@ function renderItemsEditor() {
     inp.addEventListener('change', () => {
       const idx = parseInt(inp.dataset.idx, 10);
       updateItemQty(idx, inp.value);
+    });
+  });
+
+  container.querySelectorAll('.item-unit-price-input').forEach(inp => {
+    inp.addEventListener('change', () => {
+      const idx = parseInt(inp.dataset.idx, 10);
+      const val = parseFloat(inp.value);
+      if (!isNaN(val) && val >= 0) {
+        parsedItems[idx].unitPrice = val;
+        renderItemsEditor();
+      }
     });
   });
 
@@ -1168,7 +1199,7 @@ document.getElementById('fetch-btn').addEventListener('click', async () => {
       document.getElementById('ro-date').textContent = foundData.date || '—';
 
       // Populate Tab 1 (ITEM & TOTAL)
-      parsedItems = parseItemsString(foundData.items, foundSheet);
+      parsedItems = parseItemsString(foundData.items, foundSheet, foundData.total);
       renderItemsEditor();
       document.getElementById('raw-item-textarea').value = foundData.items || '';
       document.getElementById('edit-total-input').value = foundData.total !== undefined ? foundData.total : '';
